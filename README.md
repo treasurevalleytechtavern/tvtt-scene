@@ -4,7 +4,7 @@ Scene is an independent community resource for Treasure Valley music, built by T
 
 ## One-time setup
 
-1. In the TVTT Core Supabase SQL Editor, run the unapplied Artist Directory migrations from the `tvtt-control-room` checkout in order: `20261201000600_tvtt_artist_directory.sql` for the directory and `20261201000700_tvtt_artist_directory_tickets.sql` for next-show tickets and admission status. The first migration starts with zero artists included. Existing access policies stay in place.
+1. Apply the TVTT Core migrations from `tvtt-control-room/supabase/migrations` in order. The Artist Directory starts with `20261201000600_tvtt_artist_directory.sql`. The Scene publication queue (`20261204000400_control_room_scene_publication_queue.sql`) must be in place before applying `20261205000000_tvtt_artist_directory_archive.sql`, which enables the **Inactive bands** section.
 2. Start the updated Control Room. For a hosted Control Room, deploy its updated static build. The directory uses the TVTT Core browser publishable key in `assets/config.mjs`.
 3. GitHub Pages deploys from **main / (root)** in `treasurevalleytechtavern/tvtt-scene`. The root `CNAME` specifies `scene.treasurevalleytechtavern.com`. The directory entry point is `artists/index.html`, and shared files are served from `/assets/`.
 
@@ -41,7 +41,7 @@ For each Polaroid, place a WebP or JPEG in `assets/home/` and replace the placeh
 
 ## Publish an artist
 
-1. In Control Room, open **Artists**, select the artist, and expand **TVTT Artist Directory**. Set the registry status to **Active**. Review the public biography, short description, photo and links. Set the region to **Treasure Valley** for a local artist and use the artist’s actual home region when known.
+1. In Control Room, open **Artists**, select the artist, and expand **TVTT Artist Directory**. Set the registry status to **Active**, **Hiatus**, **Inactive**, or **Disbanded**, as appropriate. Review the public biography, short description, photo and links. Set the region to **Treasure Valley** for a local artist and use the artist’s actual home region when known.
 2. Check **Include in TVTT Artist Directory**, review the slug and choose **Save inclusion**. The first save reserves that path for the artist.
 3. For eligible directly linked managed artist organizations, approve **Part of the Tavern** if authorized for public display. Enter the actual client relationship start date if known.
 4. Choose **Generate artist HTML**, then **Download index.html**. In this repository, commit it as the path shown in Control Room, such as `artists/oathbound/index.html`.
@@ -60,7 +60,8 @@ Set the event's **Event information URL** or **Facebook event URL** to add **Vie
 ## Update or unpublish an artist
 
 - **Update.** Edit the artist in Control Room, generate a fresh `index.html`, and replace the file in the same folder. This refreshes the static profile, search metadata, and social preview. Live fields and events update on page load.
-- **Unpublish.** Clear the inclusion checkbox and save. Delete the artist’s `index.html`, replace the root sitemap with the fresh Control Room export, and let GitHub Pages redeploy. Deactivation also removes an artist from the live directory and clears confirmation. Export and deploy the sitemap again after deactivation. Previously published data can persist in Git history or external caches.
+- **Archive.** Set the artist’s registry status to **Hiatus**, **Inactive**, or **Disbanded**. Keep the page included and published. The directory moves it to the collapsed **Inactive bands** section and retains its existing URL, music and show history. Set the artist back to **Active** when they return. If a previous status change cleared publication confirmation, verify the existing profile URL and confirm publication again.
+- **Unpublish.** Clear the inclusion checkbox and save. Delete the artist’s `index.html`, replace the root sitemap with the fresh Control Room export, and let GitHub Pages redeploy. Setting the registry status to **Unknown** also clears publication confirmation. Previously published data can persist in Git history or external caches.
 
 ## Shared code and future publishing
 

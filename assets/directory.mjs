@@ -1,11 +1,14 @@
 import { readDirectory } from './api.mjs';
-import { artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
+import { artistActivityLabel, artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
 
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#artists');
+const archive = document.querySelector('#inactive-bands');
+const archiveSummary = document.querySelector('#inactive-bands-summary');
+const archiveGrid = document.querySelector('#inactive-artists');
 const status = document.querySelector('#result-status');
 const retry = document.querySelector('#retry');
 const nameOrder = new Intl.Collator('en-US', { sensitivity: 'base', numeric: true });
@@ -13,13 +16,14 @@ const normalized = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, ''
 const compareName = (a, b) => compareArtistNames(a.name, b.name);
 const classificationOrder = { local: 1, touring: 2, unclassified: 3 };
 let artists = [];
+let lastSearch = '';
 
 export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
   const needle = normalized(search);
   const matches = rows.filter(artist =>
     (category === 'all' || (category === 'tavern' ? artist.part_of_the_tavern : artist.classification === category)) &&
     normalized(artist.name).includes(needle) && (!genre || artist.genres.includes(genre)) &&
-    (!upcoming || artist.next_show));
+    (!upcoming || (!artistActivityLabel(artist) && artist.next_show)));
   const comparators = {
     recommended: (a, b) =>
       (classificationOrder[a.classification] ?? classificationOrder.unclassified) -
@@ -33,8 +37,7 @@ export function matchingArtists(rows, { category, search, genre, upcoming, sort 
   return comparators[sort] ? matches.sort(comparators[sort]) : matches;
 }
 
-function card(artist) {
-  const next = artist.next_show;
+function card(artist, next) {
   const tickets = next ? showTicketMarkup({ ...next, name: next.name || artist.name }, { includeInfo: false }) : null;
   return `<article class="artist-card">
     <a class="photo-link" href="./${artist.slug}/" aria-label="Artist profile for ${escapeHtml(artist.name)}">${photo(artist)}</a>
@@ -53,9 +56,28 @@ function render() {
     category: controls.category.value, search: controls.search.value, genre: controls.genre.value,
     upcoming: controls.upcoming.checked, sort: controls.sort.value,
   });
-  grid.innerHTML = matches.map(card).join('');
-  status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'artist' : 'artists'}`
-    : artists.length ? 'No artists match these filters.' : 'No artist pages have been published yet.';
+  const active = matches.filter(artist => !artistActivityLabel(artist));
+  const inactive = matches.filter(artist => artistActivityLabel(artist));
+  grid.innerHTML = active.map(artist => card(artist, artist.next_show)).join('');
+  archiveGrid.innerHTML = inactive.map(artist => card(artist)).join('');
+  const archiveWasHidden = archive.hidden;
+  archive.hidden = !inactive.length;
+  archiveSummary.textContent = `Inactive bands (${inactive.length})`;
+
+  const search = normalized(controls.search.value);
+  if (search) {
+    if (search !== lastSearch || archiveWasHidden) archive.open = Boolean(inactive.length);
+  } else if (lastSearch) {
+    archive.open = false;
+  }
+  lastSearch = search;
+
+  if (inactive.length) {
+    status.textContent = `${active.length} active, ${inactive.length} inactive`;
+  } else {
+    status.textContent = active.length ? `${active.length} ${active.length === 1 ? 'artist' : 'artists'}`
+      : artists.length ? 'No artists match these filters.' : 'No artist pages have been published yet.';
+  }
 }
 
 async function load() {
@@ -74,6 +96,7 @@ async function load() {
 }
 
 usePhotoFallback(grid);
+usePhotoFallback(archiveGrid);
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', render);
 form.addEventListener('reset', () => setTimeout(render, 0));

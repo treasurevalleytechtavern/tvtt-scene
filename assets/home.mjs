@@ -2,7 +2,7 @@ import { readDirectory } from './api.mjs';
 import { readLocalShows, readShowExtras, searchKey } from './home-data.mjs';
 import { readVenueListings, venueHref } from './venue-data.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
-import { escapeHtml, publicUrl, validSlug } from './profile-template.mjs';
+import { artistActivityLabel, escapeHtml, publicUrl, validSlug } from './profile-template.mjs';
 import { showDate } from './presentation.mjs';
 import { showTicketDetails, showTicketMarkup } from './show-card.mjs';
 
@@ -241,7 +241,8 @@ async function loadArtists() {
     fillRandomPhoto('.home-photo--artists', profiles.map(artist => artist.profile_image_url));
     index.Artist = profiles
       .sort((a, b) => compareArtistNames(a.name, b.name))
-      .map(artist => result('Artist', artist.name, `/artists/${artist.slug}/`, artist.city, (artist.genres ?? []).join(' ')));
+      .map(artist => result('Artist', artist.name, `/artists/${artist.slug}/`,
+        [artistActivityLabel(artist), artist.city].filter(Boolean).join(' · '), (artist.genres ?? []).join(' ')));
     sources.Artist = 'ready';
   } catch {
     sources.Artist = 'error';

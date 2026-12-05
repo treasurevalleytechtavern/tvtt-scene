@@ -14,7 +14,7 @@
   <meta property="og:image:alt" content="Scene Treasure Valley">
   <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
   <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/assets/scene.css?v=artist-photo-crops">
+  <link rel="stylesheet" href="/assets/scene.css?v=inactive-bands">
   <script type="module" src="/assets/directory.mjs"></script>
 </head>
 <body class="scene">
@@ -64,7 +64,12 @@
     <p id="result-status" class="result-status" role="status">Loading artists…</p>
     <button id="retry" type="button" hidden>Try again</button>
     <noscript><p>Enable JavaScript to search the directory.</p></noscript>
-    <div id="artists" class="artist-grid" aria-label="Artists"></div>
+    <div id="artists" class="artist-grid" aria-label="Active artists"></div>
+    <details id="inactive-bands" class="inactive-bands" hidden>
+      <summary id="inactive-bands-summary">Inactive bands</summary>
+      <p>Explore the music and show history of artists who are on hiatus, inactive, or no longer together.</p>
+      <div id="inactive-artists" class="artist-grid"></div>
+    </details>
   </main>
   <footer class="site-footer"><p>Issues? <a href="mailto:issues@treasurevalleytechtavern.com">Send us an email</a></p>
     <nav aria-label="Footer navigation"><a href="https://treasurevalleytechtavern.com/contact/">Contact</a></nav></footer>

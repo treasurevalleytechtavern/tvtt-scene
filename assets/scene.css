@@ -183,7 +183,7 @@
   font-size: .875rem;
 }
 
-.scene :is(input[type="search"], select, button, .categories span, .show-links a, .past-shows summary) {
+.scene :is(input[type="search"], select, button, .categories span, .show-links a, .past-shows summary, .inactive-bands summary) {
   border-color: var(--scene-control);
   border-radius: .2rem;
   background: var(--scene-canvas);
@@ -203,7 +203,7 @@
   font: 650 .875rem/1.25 system-ui, sans-serif;
 }
 
-.scene :is(button:hover, .categories span:hover, .show-links a:hover, .past-shows summary:hover) {
+.scene :is(button:hover, .categories span:hover, .show-links a:hover, .past-shows summary:hover, .inactive-bands summary:hover) {
   border-color: var(--scene-ink);
   background: var(--scene-hover);
 }
@@ -225,6 +225,23 @@
 
 .scene .artist-grid {
   gap: clamp(.85rem, 2.2vw, 1.5rem);
+}
+
+.scene .inactive-bands {
+  margin-block-start: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.scene .inactive-bands summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: .7rem 1rem;
+  border: 1px solid var(--scene-control);
+  font-weight: 700;
+}
+
+.scene .inactive-bands > p {
+  margin-block: .8rem 1rem;
+  color: var(--muted);
 }
 
 .scene .artist-card:hover,
