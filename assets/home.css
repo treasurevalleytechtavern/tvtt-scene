@@ -88,7 +88,7 @@
 .home-photo img.home-photo-flyer { object-fit: contain; }
 .home-polaroid-label { display: grid; gap: .1rem; }
 .home-polaroid-label strong { font: 700 clamp(.91rem, 3.1vw, 1.9rem)/1 var(--scene-mono); letter-spacing: -.055em; text-transform: uppercase; }
-.home-polaroid-label > span { font-size: clamp(.72rem, 1.6vw, 1rem); line-height: 1.25; }
+.home-polaroid-caption { font-size: clamp(.75rem, 1.6vw, 1rem); line-height: 1.25; }
 .home-tape {
   position: absolute;
   z-index: 1;
@@ -161,13 +161,5 @@
   .home-search input { grid-column: 1 / -1; }
   .home-search form select { width: 100%; }
   .scene-home .home-polaroid { padding-bottom: .45rem; }
-  .home-polaroid-label > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   .home-contribute { width: 97%; }
 }

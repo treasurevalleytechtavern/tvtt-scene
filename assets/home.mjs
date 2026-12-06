@@ -88,23 +88,39 @@ function showMarkup(event, extras) {
   </details></li>`;
 }
 
-function fillRandomPhoto(selector, urls, fallbackUrls = []) {
+function fillRandomPhoto(selector, candidates, fallbackCandidates = []) {
   const slot = document.querySelector(selector);
   if (slot.querySelector('img')) return;
-  const photos = [...new Set(urls.map(publicUrl).filter(Boolean))];
-  const fallbacks = [...new Set(fallbackUrls.map(publicUrl).filter(url => url && !photos.includes(url)))];
+  const caption = slot.closest('.home-polaroid').querySelector('.home-polaroid-caption');
+  const seen = new Set();
+  function photoPool(entries) {
+    const pool = [];
+    for (const { url, name } of entries) {
+      const src = publicUrl(url);
+      if (!src || seen.has(src)) continue;
+      seen.add(src);
+      pool.push({ src, name });
+    }
+    return pool;
+  }
+  const photos = photoPool(candidates);
+  const fallbacks = photoPool(fallbackCandidates);
 
   function loadNext() {
     const pool = photos.length ? photos : fallbacks;
     if (!pool.length) return;
     const index = Math.floor(Math.random() * pool.length);
-    const [src] = pool.splice(index, 1);
+    const [{ src, name }] = pool.splice(index, 1);
     const image = new Image();
     image.alt = '';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
     if (pool === fallbacks) image.classList.add('home-photo-flyer');
-    image.addEventListener('load', () => slot.replaceChildren(image), { once: true });
+    image.addEventListener('load', () => {
+      slot.replaceChildren(image);
+      caption.textContent = name;
+      caption.hidden = !name;
+    }, { once: true });
     image.addEventListener('error', loadNext, { once: true });
     image.src = src;
   }
@@ -238,7 +254,7 @@ async function loadArtists() {
   try {
     const artists = await readDirectory();
     const profiles = artists.filter(artist => validSlug(artist.slug));
-    fillRandomPhoto('.home-photo--artists', profiles.map(artist => artist.profile_image_url));
+    fillRandomPhoto('.home-photo--artists', profiles.map(artist => ({ url: artist.profile_image_url, name: artist.name })));
     index.Artist = profiles
       .sort((a, b) => compareArtistNames(a.name, b.name))
       .map(artist => result('Artist', artist.name, `/artists/${artist.slug}/`,
@@ -253,7 +269,7 @@ async function loadArtists() {
 async function loadVenues(schedule) {
   try {
     const venues = await readVenueListings(await schedule.catch(() => []));
-    fillRandomPhoto('.home-photo--venues', venues.map(venue => venue.profile_image_url));
+    fillRandomPhoto('.home-photo--venues', venues.map(venue => ({ url: venue.profile_image_url, name: venue.name })));
     index.Venue = venues.map(venue => result('Venue', venue.name, venueHref(venue), [venue.city, venue.region].filter(Boolean).join(', ')));
     sources.Venue = 'ready';
   } catch {
@@ -292,9 +308,9 @@ async function loadShows(schedule) {
       const otherImages = artwork.filter(art => art.type !== 'flyer');
       return [{ event, artwork: [...flyers, ...otherImages], ticket: url, attachment, source }];
     });
-    fillRandomPhoto('.home-photo--shows',
-      wall.flatMap(({ artwork }) => artwork.filter(art => art.type === 'photo').map(art => art.url)),
-      wall.flatMap(({ artwork }) => artwork.map(art => art.url)));
+    const showImages = wall.flatMap(({ event, artwork }) =>
+      artwork.map(art => ({ url: art.url, type: art.type, name: event.event_name })));
+    fillRandomPhoto('.home-photo--shows', showImages.filter(image => image.type === 'photo'), showImages);
     if (wall.length) startWall(wall);
     else wallStatus.textContent = failures.has('artwork')
       ? 'Show images are temporarily unavailable.'
