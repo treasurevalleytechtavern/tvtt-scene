@@ -270,9 +270,17 @@
 
 .scene .artist-image {
   object-fit: cover;
-  object-position: 50% 20%;
+  object-position: 50% var(--artist-photo-y, 20%);
   background: var(--scene-canvas);
 }
+
+/* Frame these artists consistently on directory cards and profile pages. */
+.scene :is(.photo-link[href$="/bittermint/"], [data-artist-slug="bittermint"]) { --artist-photo-y: 42%; }
+.scene :is(.photo-link[href$="/the-dilfs/"], [data-artist-slug="the-dilfs"]) { --artist-photo-y: 90%; }
+.scene :is(.photo-link[href$="/emily-tipton-band/"], [data-artist-slug="emily-tipton-band"]) { --artist-photo-y: 4%; }
+.scene :is(.photo-link[href$="/tilted-earth/"], [data-artist-slug="tilted-earth"]) { --artist-photo-y: 56%; }
+.scene :is(.photo-link[href$="/trippy-hearts/"], [data-artist-slug="trippy-hearts"]) { --artist-photo-y: 58%; }
+.scene :is(.photo-link[href$="/vexed-vixen/"], [data-artist-slug="vexed-vixen"]) { --artist-photo-y: 70%; }
 
 /* Keep the faces in frame where these source photos need a different crop. */
 .scene .artist-image[src*="ab6761610000e5eb86ebb7a441140ab46feb0d15"] { object-position: 50% 8%; }
