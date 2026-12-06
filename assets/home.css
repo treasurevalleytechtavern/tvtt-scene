@@ -57,10 +57,11 @@
 .home-polaroids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.55rem, 3.5vw, 2.6rem); padding: .65rem .5rem 0; }
 .scene-home .home-polaroid {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: .32rem;
-  aspect-ratio: 88 / 107;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(46%);
+  grid-template-rows: max-content max-content;
+  align-content: start;
+  gap: .32rem .4rem;
   padding: clamp(.28rem, 1.4vw, .85rem);
   transform: rotate(var(--photo-rotation));
   color: var(--home-ink);
@@ -73,11 +74,11 @@
 .home-polaroid:nth-child(3) { --photo-rotation: -1.15deg; --tape-rotation: -6deg; }
 .home-polaroid:hover strong { text-decoration: underline; text-underline-offset: .16em; }
 .home-photo {
+  grid-area: 1 / 1 / 2 / -1;
   position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  flex: none;
   overflow: hidden;
   color: #dedede;
   background: #292929;
@@ -86,9 +87,10 @@
 }
 .home-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .home-photo img.home-photo-flyer { object-fit: contain; }
-.home-polaroid-label { display: grid; gap: .1rem; }
+.home-polaroid-label { grid-area: 2 / 1; display: grid; align-content: start; gap: .1rem; }
 .home-polaroid-label strong { font: 700 clamp(.91rem, 3.1vw, 1.9rem)/1 var(--scene-mono); letter-spacing: -.055em; text-transform: uppercase; }
-.home-polaroid-caption { font-size: clamp(.75rem, 1.6vw, 1rem); line-height: 1.25; }
+.home-polaroid-label > span, .home-polaroid-caption { font-size: clamp(.75rem, 1.6vw, 1rem); line-height: 1.25; }
+.home-polaroid-caption { grid-area: 2 / 2; align-self: start; justify-self: end; text-align: right; font-weight: 650; }
 .home-tape {
   position: absolute;
   z-index: 1;
@@ -152,6 +154,20 @@
 .scene-home .home-footer nav :is(a, span) { font: 400 .875rem/1.3 system-ui, sans-serif; }
 
 @media (max-width: 42rem) {
+  .scene-home .home-polaroid { grid-template-columns: minmax(0, 1fr); }
+  .home-polaroid-caption:not([hidden]) {
+    display: -webkit-box;
+    grid-area: 1 / 1;
+    align-self: end;
+    z-index: 1;
+    max-inline-size: calc(100% - .5rem);
+    margin: .25rem;
+    padding: .15rem .25rem;
+    overflow: hidden;
+    background: var(--home-paper);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
   .home-board { grid-template-columns: 1fr; }
   .home-wall { max-width: 28rem; }
 }
