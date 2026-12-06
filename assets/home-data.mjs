@@ -82,12 +82,12 @@ export function readPublishedVenues() {
   }, { websiteScoped: false });
 }
 
-async function readShows(now, filters = {}) {
+async function readShows(now, filters = {}, options) {
   const today = localNow(now);
   const rows = await readPublished('published_events', {
     select: eventFields, status: 'eq.active', event_type: 'in.(' + [...musicTypes].join(',') + ')',
     event_date: 'gte.' + today.date, order: 'event_date.asc,publication_id.asc', ...filters
-  });
+  }, options);
   const byEvent = new Map();
   for (const row of rows) {
     if (eligible(row, today) && (!byEvent.has(row.event_id) || row.website_slug === websiteSlug)) {
@@ -101,7 +101,13 @@ async function readShows(now, filters = {}) {
 }
 
 export function readLocalShows(now = new Date()) {
-  return readShows(now);
+  const publicationScopes = [`website_slug.eq.${websiteSlug}`];
+  for (const [venueId, source] of venueSources) {
+    if (source.websiteSlug) {
+      publicationScopes.push(`and(venue_id.eq.${venueId},website_slug.eq.${source.websiteSlug})`);
+    }
+  }
+  return readShows(now, { or: `(${publicationScopes.join(',')})` }, { websiteScoped: false });
 }
 
 export function readVenueShows(venueId, now = new Date()) {

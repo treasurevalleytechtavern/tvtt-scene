@@ -15,7 +15,7 @@ const searchStatus = get('search-status');
 const showLink = event => '#show-' + event.event_id;
 const nextShows = get('home-shows');
 const moreShows = get('more-shows');
-const previews = 4;
+const previews = 10;
 const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
 const sources = { Artist: 'loading', Venue: 'loading', Show: 'loading' };
 const index = { Artist: [], Venue: [], Show: [] };
