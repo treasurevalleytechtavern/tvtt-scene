@@ -1,10 +1,11 @@
 import { readDirectory } from './api.mjs';
-import { readLocalShows, readShowExtras, searchKey } from './home-data.mjs';
+import { readLocalShows, readShowExtras } from './home-data.mjs';
 import { readVenueListings, venueHref } from './venue-data.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
 import { artistActivityLabel, escapeHtml, publicUrl, validSlug } from './profile-template.mjs';
 import { showDate } from './presentation.mjs';
 import { showTicketDetails, showTicketMarkup } from './show-card.mjs';
+import { artistSearchKey, matchesSearch, searchWords, showSearchKey, venueSearchKeys } from './search.mjs';
 
 const get = id => document.getElementById(id);
 const form = get('search-form');
@@ -21,7 +22,7 @@ const sources = { Artist: 'loading', Venue: 'loading', Show: 'loading' };
 const index = { Artist: [], Venue: [], Show: [] };
 
 function renderSearch() {
-  const words = searchKey(query.value).split(/\s+/).filter(Boolean);
+  const words = searchWords(query.value);
   const kinds = type.value ? [type.value] : Object.keys(index);
   const active = words.length > 0 || Boolean(type.value);
   searchStatus.hidden = !active;
@@ -29,24 +30,24 @@ function renderSearch() {
   if (!active) return;
 
   const matches = kinds.flatMap(kind =>
-    index[kind].filter(item => words.every(word => item.key.includes(word))));
+    index[kind].filter(item => matchesSearch(item.key, words)));
   const notes = [];
   if (kinds.some(kind => sources[kind] === 'loading')) notes.push('Searching published listings…');
   const unavailable = kinds.filter(kind => sources[kind] === 'error').map(kind => kind.toLowerCase() + 's');
   if (unavailable.length) notes.push(`Could not load ${unavailable.join(' and ')}.`);
   searchStatus.textContent = [
-    matches.length ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}${matches.length > 24 ? ' · Showing the first 24' : ''}`
+    matches.length ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`
       : notes.length ? '' : 'No matches.',
     ...notes
   ].filter(Boolean).join(' ');
-  results.innerHTML = matches.slice(0, 24).map(item => `<li><b>${item.type}</b>
+  results.innerHTML = matches.map(item => `<li><b>${item.type}</b>
     <a href="${item.href}">${escapeHtml(item.label)}</a>
     ${item.meta ? `<span>${escapeHtml(item.meta)}</span>` : ''}</li>`).join('');
   results.hidden = matches.length === 0;
 }
 
-function result(type, label, href, meta, terms = '') {
-  return { type, label, href, meta, key: searchKey([label, meta, terms].join(' ')) };
+function result(type, label, href, meta, key) {
+  return { type, label, href, meta, key };
 }
 
 function openShowFromLink() {
@@ -258,7 +259,8 @@ async function loadArtists() {
     index.Artist = profiles
       .sort((a, b) => compareArtistNames(a.name, b.name))
       .map(artist => result('Artist', artist.name, `/artists/${artist.slug}/`,
-        [artistActivityLabel(artist), artist.city].filter(Boolean).join(' · '), (artist.genres ?? []).join(' ')));
+        [artistActivityLabel(artist), artist.city].filter(Boolean).join(' · '),
+        artistSearchKey(artist, artistActivityLabel(artist))));
     sources.Artist = 'ready';
   } catch {
     sources.Artist = 'error';
@@ -266,11 +268,15 @@ async function loadArtists() {
   renderSearch();
 }
 
-async function loadVenues(schedule) {
+async function loadVenues(schedule, showExtras) {
   try {
-    const venues = await readVenueListings(await schedule.catch(() => []));
+    const events = await schedule.catch(() => []);
+    const venues = await readVenueListings(events);
     fillRandomPhoto('.home-photo--venues', venues.map(venue => ({ url: venue.profile_image_url, name: venue.name })));
-    index.Venue = venues.map(venue => result('Venue', venue.name, venueHref(venue), [venue.city, venue.region].filter(Boolean).join(', ')));
+    const { extras } = await showExtras.catch(() => ({ extras: new Map() }));
+    const keys = venueSearchKeys(venues, events, extras);
+    index.Venue = venues.map(venue => result('Venue', venue.name, venueHref(venue),
+      [venue.city, venue.region].filter(Boolean).join(', '), keys.get(venue.venue_id)));
     sources.Venue = 'ready';
   } catch {
     sources.Venue = 'error';
@@ -278,12 +284,11 @@ async function loadVenues(schedule) {
   renderSearch();
 }
 
-async function loadShows(schedule) {
+async function loadShows(schedule, showExtras) {
   const showsStatus = get('shows-status');
   const wallStatus = get('wall-status');
   try {
-    const events = await schedule;
-    const { extras, failures } = await readShowExtras(events);
+    const [events, { extras, failures }] = await Promise.all([schedule, showExtras]);
     nextShows.innerHTML = events.slice(0, previews).map(event => showMarkup(event, extras)).join('');
     get('remaining-shows').innerHTML = events.slice(previews).map(event => showMarkup(event, extras)).join('');
     nextShows.hidden = !events.length;
@@ -292,10 +297,10 @@ async function loadShows(schedule) {
     showsStatus.textContent = events.length ? 'Some lineups are temporarily unavailable.' : 'No upcoming local shows are listed.';
 
     index.Show = events.map(event => {
-      const { artists = [], genres = [] } = extras.get(event.publication_id) ?? {};
+      const date = showDate(event);
       return result('Show', event.event_name, showLink(event),
-        [showDate(event), event.venue_name].filter(Boolean).join(' · '),
-        [event.venue_city, ...artists, ...genres].join(' '));
+        [date, event.venue_name].filter(Boolean).join(' · '),
+        showSearchKey(event, extras.get(event.publication_id), date));
     });
     sources.Show = 'ready';
     openShowFromLink();
@@ -337,5 +342,6 @@ document.addEventListener('click', event => {
 });
 void loadArtists();
 const schedule = readLocalShows();
-void loadShows(schedule);
-void loadVenues(schedule);
+const showExtras = schedule.then(readShowExtras);
+void loadShows(schedule, showExtras);
+void loadVenues(schedule, showExtras);

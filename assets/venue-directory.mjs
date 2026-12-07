@@ -1,7 +1,8 @@
-import { readLocalShows, searchKey } from './home-data.mjs';
+import { readLocalShows, readShowExtras } from './home-data.mjs';
 import { readVenueListings, venueDirections, venueHref } from './venue-data.mjs';
 import { escapeHtml, photo, publicUrl } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
+import { matchesSearch, searchWords, venueSearchKeys } from './search.mjs';
 
 const form = document.getElementById('venue-filters');
 const list = document.getElementById('venue-list');
@@ -9,6 +10,7 @@ const status = document.getElementById('venue-status');
 const retry = document.getElementById('venue-retry');
 const input = document.getElementById('venue-search');
 let venues = [];
+let searchKeys = new Map();
 
 function card(venue) {
   const next = venue.nextShow;
@@ -33,8 +35,8 @@ function card(venue) {
 }
 
 function render() {
-  const needle = searchKey(input.value);
-  const matches = venues.filter(venue => searchKey([venue.name, venue.city, venue.region, venue.address_line_1].join(' ')).includes(needle));
+  const words = searchWords(input.value);
+  const matches = venues.filter(venue => matchesSearch(searchKeys.get(venue.venue_id), words));
   list.innerHTML = matches.map(card).join('');
   status.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'venue' : 'venues'}`
     : venues.length ? 'No venues match this search.' : 'No venues have been published yet.';
@@ -44,7 +46,12 @@ async function load() {
   retry.hidden = true;
   status.textContent = 'Loading venues…';
   try {
-    venues = await readVenueListings(await readLocalShows().catch(() => []));
+    const events = await readLocalShows().catch(() => []);
+    const [listings, { extras }] = await Promise.all([
+      readVenueListings(events), readShowExtras(events, { includeMedia: false })
+    ]);
+    venues = listings;
+    searchKeys = venueSearchKeys(venues, events, extras);
     form.hidden = false;
     render();
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });

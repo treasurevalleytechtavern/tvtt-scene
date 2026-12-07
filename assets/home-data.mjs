@@ -25,7 +25,7 @@ const eventFields = [
   'is_featured'
 ].join(',');
 
-export function searchKey(value) {
+function locationKey(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 }
 
@@ -38,11 +38,11 @@ function localNow(now) {
 }
 
 export function inTreasureValley(city, region, venueCountry) {
-  const country = searchKey(venueCountry);
+  const country = locationKey(venueCountry);
   if (country && !['us', 'usa', 'united states', 'united states of america'].includes(country)) return false;
-  const area = searchKey(region);
+  const area = locationKey(region);
   if (area === 'treasure valley') return true;
-  return serviceArea[regionKeys.get(area)]?.has(searchKey(city)) ?? false;
+  return serviceArea[regionKeys.get(area)]?.has(locationKey(city)) ?? false;
 }
 
 function startTime(event) {
@@ -124,7 +124,7 @@ function publishedAssetUrl(asset) {
   return asset.storage_bucket === 'public-media' ? publicMediaUrl(asset.storage_path) : '';
 }
 
-export async function readShowExtras(events) {
+export async function readShowExtras(events, { includeMedia = true } = {}) {
   const ids = events.map(event => event.publication_id).filter(validSlug);
   const extras = new Map(ids.map(id => [id, { artists: [], genres: [], artwork: [], attachment: '', source: '', ticket: '' }]));
   const failures = new Set();
@@ -132,7 +132,9 @@ export async function readShowExtras(events) {
     ['lineups', 'published_event_artists', { select: 'publication_id,artist_id,artist_name,billing_order', order: 'publication_id.asc,billing_order.asc.nullslast,artist_id.asc' },
       (record, row) => { if (row.artist_name && !record.artists.includes(row.artist_name)) record.artists.push(row.artist_name); }],
     ['genres', 'published_event_genres', { select: 'publication_id,genre_name', order: 'publication_id.asc,genre_id.asc' },
-      (record, row) => { if (row.genre_name) record.genres.push(row.genre_name); }],
+      (record, row) => { if (row.genre_name) record.genres.push(row.genre_name); }]
+  ];
+  if (includeMedia) feeds.push(
     ['artwork', 'published_event_assets', { order: 'publication_id.asc,is_website_override.desc,is_primary.desc,display_order.asc.nullslast,asset_id.asc' },
       (record, row) => {
         const url = publishedAssetUrl(row);
@@ -149,7 +151,7 @@ export async function readShowExtras(events) {
       }],
     ['tickets', 'published_ticket_links', { select: 'publication_id,ticket_link_id,ticket_url,is_primary,display_order', order: 'publication_id.asc,is_primary.desc,display_order.asc.nullslast,ticket_link_id.asc' },
       (record, row) => { record.ticket ||= publicUrl(row.ticket_url); }]
-  ];
+  );
   for (let i = 0; i < ids.length; i += 80) {
     const publication_id = 'in.(' + ids.slice(i, i + 80).join(',') + ')';
     await Promise.all(feeds.map(async ([key, view, filters, consume]) => {
@@ -163,6 +165,7 @@ export async function readShowExtras(events) {
       }
     }));
   }
+  if (!includeMedia) return { extras, failures };
   for (const event of events) {
     const record = extras.get(event.publication_id);
     const source = Object.hasOwn(showSources, event.event_slug) ? showSources[event.event_slug] : null;

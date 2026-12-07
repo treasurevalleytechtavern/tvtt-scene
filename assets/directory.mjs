@@ -3,6 +3,7 @@ import { artistActivityLabel, artistLinkMarkup, artistMeta, designation, escapeH
 import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
+import { artistSearchKey, matchesSearch, nameSearchScore, searchWords } from './search.mjs';
 
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#artists');
@@ -12,20 +13,21 @@ const archiveGrid = document.querySelector('#inactive-artists');
 const status = document.querySelector('#result-status');
 const retry = document.querySelector('#retry');
 const nameOrder = new Intl.Collator('en-US', { sensitivity: 'base', numeric: true });
-const normalized = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 const compareName = (a, b) => compareArtistNames(a.name, b.name);
 const classificationOrder = { local: 1, touring: 2, unclassified: 3 };
 let artists = [];
 let lastSearch = '';
 
 export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
-  const needle = normalized(search);
+  const words = searchWords(search);
   const matches = rows.filter(artist =>
     (category === 'all' || (category === 'tavern' ? artist.part_of_the_tavern : artist.classification === category)) &&
-    normalized(artist.name).includes(needle) && (!genre || artist.genres.includes(genre)) &&
+    (!genre || artist.genres.includes(genre)) &&
+    (!words.length || matchesSearch(artistSearchKey(artist, artistActivityLabel(artist)), words)) &&
     (!upcoming || (!artistActivityLabel(artist) && artist.next_show)));
   const comparators = {
     recommended: (a, b) =>
+      (words.length ? nameSearchScore(b.name, words) - nameSearchScore(a.name, words) : 0) ||
       (classificationOrder[a.classification] ?? classificationOrder.unclassified) -
       (classificationOrder[b.classification] ?? classificationOrder.unclassified) || compareName(a, b),
     az: compareName,
@@ -64,7 +66,8 @@ function render() {
   archive.hidden = !inactive.length;
   archiveSummary.textContent = `Inactive bands (${inactive.length})`;
 
-  const search = normalized(controls.search.value);
+  const search = searchWords(controls.search.value).join(' ');
+  controls.sort.options[0].textContent = search ? 'Best match' : 'Local artists first';
   if (search) {
     if (search !== lastSearch || archiveWasHidden) archive.open = Boolean(inactive.length);
   } else if (lastSearch) {
