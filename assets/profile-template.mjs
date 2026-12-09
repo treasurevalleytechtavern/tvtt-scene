@@ -33,7 +33,7 @@ const platforms = [
   ['link_hub_url', 'More links', 'link'],
 ];
 
-function artistLinks(artist) {
+export function artistLinks(artist) {
   return platforms.flatMap(([field, label, icon, hosts]) => {
     const value = artist[field];
     const url = icon === 'spotify' ? spotifyArtistUrl(value)
@@ -164,12 +164,15 @@ export function artistMastheadMarkup({ directory = false } = {}) {
       ${wordmark}
       <nav class="scene-menu" aria-label="Main navigation">
         <a href="/">Home</a>
-        <a href="/artists/" aria-current="${directory ? 'page' : 'location'}">Artist</a>
-        <a href="/venues/">Venue</a>
+        <a href="/artists/" aria-current="${directory ? 'page' : 'location'}">Artists</a>
+        <a href="/shows/">Shows</a>
+        <a href="/venues/">Venues</a>
+        <a href="/zine/">The Zine</a>
+        <a href="/community/">Community</a>
       </nav>
     </div>
     <div class="scene-masthead-notes">
-      <p>For the love of the scene.<br><span>Homegrown in Idaho.</span></p>
+      <p>For the love of local music.<br><span>Homegrown in Idaho.</span></p>
       <a class="scene-credit" href="https://treasurevalleytechtavern.com/"><span>Built by</span>Treasure Valley<br>Tech Tavern</a>
     </div>
   </header>`;
@@ -222,10 +225,11 @@ export function renderArtistPage(artist) {
 }
 
 export function renderSitemap(artists) {
-  const paths = ['', ...artists.map(artist => artist.slug).filter(validSlug).sort().map(slug => slug + '/')];
+  const paths = ['', 'shows/', 'venues/', 'zine/', 'community/', directoryPath,
+    ...artists.map(artist => artist.slug).filter(validSlug).sort().map(slug => directoryPath + slug + '/')];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map(path => `  <url><loc>${directoryUrl}${path}</loc></url>`).join('\n')}
+${paths.map(path => `  <url><loc>${siteUrl}${path}</loc></url>`).join('\n')}
 </urlset>
 `;
 }

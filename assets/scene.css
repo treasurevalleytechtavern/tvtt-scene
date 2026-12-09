@@ -422,3 +422,17 @@
     grid-column: 1 / -1;
   }
 }
+
+@media (max-width: 55rem) {
+  .scene-masthead-top:has(.scene-menu a:nth-child(5)) { grid-template-columns: minmax(0, 1fr); }
+  .scene-masthead-top:has(.scene-menu a:nth-child(5)) .scene-menu { grid-row: auto; justify-self: start; }
+}
+
+.profile-community { margin-block: 1.4rem; padding: 1rem 0 0; border-block-start: 1px solid var(--scene-rule); }
+.profile-community h2 { font-size: 1.35rem; margin-block-end: .35rem; }
+.profile-community ul { display: flex; flex-wrap: wrap; gap: .2rem 1rem; list-style: none; margin: .35rem 0 0; padding: 0; }
+.profile-community a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 65rem) {
+  .scene-masthead-top:has(.scene-menu a:nth-child(6)) { grid-template-columns: minmax(0, 1fr); }
+  .scene-masthead-top:has(.scene-menu a:nth-child(6)) .scene-menu { grid-row: auto; justify-self: start; }
+}

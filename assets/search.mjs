@@ -1,4 +1,4 @@
-function searchKey(...fields) {
+export function searchKey(...fields) {
   return fields.flat().join(' ').normalize('NFD').replace(/\p{Diacritic}/gu, '')
     .toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }

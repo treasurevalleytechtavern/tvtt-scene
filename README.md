@@ -10,15 +10,13 @@ Scene is an independent community resource for Treasure Valley music, built by T
 
 ## Scene homepage
 
-`index.html` is the homepage. Serve the repository root to preview it on a static server. Use `assets/home.css` for homepage visuals and `assets/home-data.mjs` for the public feed integration. The homepage uses the same brand assets and artist profile destinations as the directory.
+Serve the Scene repository root from a static HTTP server. The homepage uses the public TVTT Core feeds and the same artist and venue destinations as their directories.
 
-- **Search** matches names, genres, and keywords in the public listings. Each word can match a different field, such as `metal Boise`. The homepage searches artists, venues, and upcoming shows together, with an optional result type filter. The Artist Directory returns artists and puts name matches first in its default search order. The Venue Directory returns venues, including matches from their upcoming show names, artists, and genres. Venue results open a profile where available or the venue’s card in the directory. Show results open the corresponding homepage listing.
-- **Happening Here** shows the next 10 upcoming shows by date and start time in Mountain time, with **View all shows** for additional listings. It includes active music events published to the `treasure-valley-tech-tavern` website or to a Scene venue’s mapped website for that venue, with no future date cutoff. Published lineups and ticket links are joined by publication ID. The location check uses venue city and state in `home-data.mjs`, or an explicit Treasure Valley venue region. Add new in-area municipality spellings there if the registry uses them. Shows without a supported venue location are omitted.
-- **Show descriptions** in Happening Here support Markdown bold. Write `**All ages**` in the published event description to display **All ages**. Raw HTML is displayed as text.
-- **On the Wall** opens on the earliest featured show with public artwork or a link. Without one, it starts with the earliest show that has both artwork and public tickets, or the earliest show with artwork or a link. It prefers published flyers and accepts other public images or attached URLs. `assets/listing-sources.mjs` supplies credited organizer links and images for specific published event slugs and dates. The live schedule still determines eligibility, so these entries expire with their events. The wall preserves proportions and pauses automatic rotation when offscreen, during interaction, or by default for visitors who prefer reduced motion.
-- **Polaroid photos** are chosen at random on each load from published artist images, local venue photos and approved photos for upcoming local shows. The caption shows the name of the artist, venue or show attached to the image that loads. The Venues card uses the same photo sources as the directory. The Shows card can use credited organizer images and fits artwork in the frame without cropping. Each card keeps its placeholder if it has no usable images. An image placed directly in the card takes precedence over the rotation.
-- **Footer** links About scene. to the homepage copy, Suggest an update to the contribution prompt, and Contact to the existing contact page. The contribution prompt uses the existing public issues email. Scene etiquette is marked as planned until it has a real destination.
-- Keep the root homepage and venue URLs in `sitemap.xml` when replacing it with an artist sitemap export.
+- **Dig Through the Crates** rotates active artists classified as local in TVTT Core. The genre selector and Shuffle button update the selection. Browse the entire crate opens the Artist Directory with the local and genre filters set.
+- **The Listening Station** follows the genre selection and uses the listening links artists already list in TVTT Core. Scene displays available Bandcamp, Spotify, Apple Music, SoundCloud and YouTube links.
+- **Catch Them Live** previews three upcoming shows, giving preference to bills with a confirmed local artist. **Shows** carries the full eligible calendar in Boise time and the existing On the Wall artwork carousel. Scene still joins lineups and tickets by publication ID, includes the TVTT and mapped venue publications for Treasure Valley venues, and keeps original artwork colors. Event descriptions support Markdown bold.
+- **Notes from The Zine** links to the latest two published stories. The Zine archive offers filters for primary types and topic tags present in published stories. Homepage search includes published articles and their topic tags alongside artists, venues and shows.
+- **Help Us Document the Scene** keeps the original mission statement and links to the Community page for submissions, story ideas, photos and credits.
 
 ### Venue directory
 
@@ -26,18 +24,24 @@ Scene is an independent community resource for Treasure Valley music, built by T
 
 The Control Room venue generator exports the same Scene layout used on The Shredder profile. It loads `assets/venue.css` and the shared `/assets/venue-profile.mjs` calendar renderer. Photo position 1 is the main photo. Position 2 appears beside the first editorial section when that section exists. The remaining photos follow in position order in the gallery. Editorial sections two and three share a row when space allows. The Home, Venues, and Artists menu and the clickable street address are included in every export.
 
-### Original assets to supply
+## Publish a Zine article
 
-| Asset | Suggested delivery |
-| --- | --- |
-| Artists photo | Square crop or a crop-friendly original, at least 1000 × 1000 px. Use an artist portrait or band photo. |
-| Venues photo | Square crop or a crop-friendly original, at least 1000 × 1000 px. Use a recognizable local venue. |
-| Shows photo | Square crop or a crop-friendly original, at least 1000 × 1000 px. Use a live performance or audience photo. |
-| Torn white paper | Optional straight-on scan, about 2000 px wide. Supply a transparent PNG to preserve the actual torn edges or a seamless grayscale scan for the paper surface. |
-| Transparent tape | Optional transparent PNG, roughly 1000 × 220 px, with real torn ends, wrinkles and fingerprints visible against transparency. |
-| Event flyers | Publish the original full flyer on the event. Portrait, square and landscape formats all work. Supply accessible alt text with the asset when available. |
+1. After the existing Control Room migrations, apply the Scene Zine migrations in order. `supabase/migrations/20261209000000_scene_zine.sql` sets up the editor, private image storage, and two text-only starter stories. `supabase/migrations/20261209000100_scene_zine_metadata.sql` adds Music Discovery, Artist Resources, topic tags, and TVTT Core relationships. Apply only the follow-up migration if the first is already installed.
+2. Deploy the Scene files through the existing GitHub Pages workflow. Open **Zine Editor** at `/zine/editor/` and sign in with an existing TVTT Core platform administrator account.
+3. Choose an existing story or **New article**. Enter the title, URL slug, byline, summary, and body. Choose one primary type and enter any topic tags separated by commas.
+4. Use **Related records** to find and add artists, venues, events, and genres from TVTT Core. Published articles display related records as they become publicly available. Use the byline and image credit fields for contributor credit.
+5. Use Markdown for headings, emphasis, lists, blockquotes, code and links. **Preview formatting** renders the article text. Add up to eight optional JPG, PNG, WebP or AVIF images of up to 10 MB each. Give each one alt text and add photo credit where available. Available photos appear below the article in upload order.
+6. **Save draft** stores changes privately. **Publish** makes the current draft and its images visible at `/zine/?article=<slug>`. Changes to an already published story stay private until published again. **Unpublish** removes the public snapshot and retains the saved draft. The URL stays fixed after the first save.
 
-For each Polaroid, place a WebP or JPEG in `assets/home/` and replace the placeholder label inside the corresponding `.home-photo` with an `<img>` using that file. These images are decorative because each linked card already has a text label. A seamless paper scan can be assigned to `--home-paper-texture` in `home.css`; a full transparent cutout can replace the paper pseudo-element’s background and clip path. Assign a tape scan to `--home-tape-texture` and remove the CSS tape layers and clip path if the scan already includes its edges and transparency.
+The editor uses the same vendored Supabase browser client as Control Room. The public site reads the published snapshot. Keep the homepage, Shows, Venues, and Zine URLs in `sitemap.xml` when updating artist entries.
+
+## Review a community submission
+
+1. Apply `supabase/migrations/20261209000200_scene_community_intake.sql` after the Zine metadata migration, followed by `supabase/migrations/20261209000300_scene_tasks_and_zine_relationship_access.sql`.
+2. Open **Tasks** in Control Room as a TVTT Core platform administrator. Each account-free request creates one private task under Treasure Valley Tech Tavern. Look for titles beginning with **Scene ·**. Related listings, reference links, and the submitter’s email are in the task details.
+3. Review the task and make any approved changes in the existing artist, venue, or event editor. Use the usual task statuses to track progress.
+
+Replace the portrait placeholder in `community/index.html` with Cambria’s approved photograph when available.
 
 ## Publish an artist
 

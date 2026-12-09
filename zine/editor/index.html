@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Zine Editor | Scene Treasure Valley</title>
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <link rel="stylesheet" href="/assets/zine-editor.css">
+  <script src="/assets/vendor/supabase.js" defer></script>
+  <script type="module" src="/assets/zine-editor.mjs"></script>
+</head>
+<body class="scene scene-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="scene-inside" tabindex="-1">
+    <header>
+      <a class="home-text-link" href="/zine/">← The Zine</a>
+      <h1>Zine Editor</h1>
+    </header>
+    <form id="editor-signin" class="zine-editor-form" hidden>
+      <fieldset id="signin-fields">
+        <legend>Sign in with TVTT Core</legend>
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </fieldset>
+    </form>
+    <p id="editor-status" role="status">Loading the editor…</p>
+    <section id="editor-workspace" hidden>
+      <div class="editor-toolbar">
+        <label>Articles <select id="editor-articles"><option value="">New article</option></select></label>
+        <button type="button" id="editor-signout">Sign out</button>
+      </div>
+      <p id="publication-status"></p>
+      <form id="editor-form" class="zine-editor-form">
+        <fieldset id="article-fields">
+          <legend class="sr-only">Article details</legend>
+          <label>Title <input name="title" required maxlength="140"></label>
+          <label>URL slug <input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="slug-help"></label>
+          <p id="slug-help" class="editor-help">The article keeps this URL after its first save.</p>
+          <label>Primary article type <select name="kind" required aria-describedby="article-type-help"></select></label>
+          <p id="article-type-help" class="editor-help" hidden></p>
+          <label>Topic tags <input name="topic_tags" aria-describedby="topic-tags-help" placeholder="Playlist, Boise punk, release planning"></label>
+          <p id="topic-tags-help" class="editor-help">Separate tags with commas.</p>
+          <label>Byline <input name="byline" maxlength="120"></label>
+          <label>Summary <textarea name="summary" maxlength="350" rows="3"></textarea></label>
+          <label>Article text <textarea name="body" maxlength="40000" rows="14" aria-describedby="markdown-help"></textarea></label>
+          <p id="markdown-help" class="editor-help">Use Markdown for headings (<code>#</code>), <code>**bold**</code>, <code>*italics*</code>, lists, blockquotes and <code>[links](https://example.com)</code>. Use blank lines between paragraphs.</p>
+          <div class="editor-actions">
+            <button type="button" id="editor-preview-toggle" aria-controls="editor-preview" aria-expanded="false">Preview formatting</button>
+          </div>
+          <section id="editor-preview" class="zine-copy editor-preview" aria-label="Article text preview" hidden></section>
+          <fieldset id="editor-relationships" class="editor-relationships">
+            <legend>Related records</legend>
+            <p class="editor-help">Public articles display related records when they’re publicly available.</p>
+            <div class="editor-toolbar">
+              <label>Record type <select id="relationship-type"></select></label>
+              <label>Name or event date <input id="relationship-query" type="search"></label>
+              <button type="button" id="relationship-search">Find records</button>
+            </div>
+            <p id="relationship-status" role="status"></p>
+            <ul id="relationship-results" class="relationship-list" aria-label="Matching records"></ul>
+            <ul id="relationship-selected" class="relationship-list" aria-label="Related records"></ul>
+          </fieldset>
+          <label>Add images <input id="editor-upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple aria-describedby="upload-help"></label>
+          <p id="upload-help" class="editor-help">Optional. Add up to eight JPG, PNG, WebP or AVIF images, each up to 10 MB. Images appear in order below the article.</p>
+          <ol id="editor-images" class="editor-images"></ol>
+          <div class="editor-actions">
+            <button type="submit" value="draft">Save draft</button>
+            <button type="submit" value="publish">Publish</button>
+            <button type="button" id="editor-unpublish" hidden>Unpublish</button>
+          </div>
+          <p id="editor-save-status" role="status"></p>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

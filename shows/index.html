@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shows | Scene Treasure Valley</title>
+  <meta name="description" content="Find upcoming live music in the Treasure Valley, with lineups, show details, artwork and tickets.">
+  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/shows/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Shows | Scene Treasure Valley">
+  <meta property="og:description" content="Find upcoming live music in the Treasure Valley, with lineups, show details, artwork and tickets.">
+  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/shows/">
+  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script type="module" src="/assets/shows.mjs"></script>
+</head>
+<body class="scene scene-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="scene-masthead scene-masthead--compact">
+    <a class="scene-lockup" href="/" aria-label="Scene Treasure Valley home">
+      <span class="scene-wordmark">scene<span>.</span></span>
+      <span class="scene-region">Treasure<br>Valley</span>
+    </a>
+    <div class="scene-masthead-notes">
+      <p>For the love of local music.<br><span>Homegrown in Idaho.</span></p>
+      <p class="scene-credit"><span>Built by</span>Treasure Valley<br>Tech Tavern</p>
+    </div>
+  </header>
+  <nav class="scene-section-nav" aria-label="Main navigation">
+    <a href="/artists/">Artists</a>
+    <a href="/shows/" aria-current="page">Shows</a>
+    <a href="/venues/">Venues</a>
+    <a href="/zine/">The Zine</a>
+    <a class="scene-contribute-link" href="/community/">Community</a>
+  </nav>
+  <main id="main" class="scene-inside" tabindex="-1">
+    <div class="home-board shows-board">
+      <section aria-labelledby="shows-title">
+        <h1 id="shows-title">Upcoming Shows</h1>
+        <p class="home-kicker">Live music in the Treasure Valley.</p>
+        <p id="shows-status" role="status">Checking for upcoming shows…</p>
+        <noscript><p>Upcoming listings are available with JavaScript enabled.</p></noscript>
+        <ol id="shows-list" class="home-show-list" hidden></ol>
+      </section>
+      <section class="home-wall" aria-labelledby="wall-title">
+        <h2 id="wall-title">On the Wall</h2>
+        <div class="home-wall-art">
+          <p id="wall-status" role="status">Checking for upcoming show images…</p>
+          <a id="flyer-link" hidden><img id="flyer-image" alt="" referrerpolicy="no-referrer"></a>
+        </div>
+        <p id="flyer-caption" class="home-wall-caption" aria-live="off" hidden></p>
+        <div class="home-wall-links">
+          <a id="flyer-details" hidden>See show details</a>
+          <a id="flyer-tickets" hidden>Get tickets</a>
+          <a id="flyer-source" hidden>Event website</a>
+        </div>
+        <div id="flyer-controls" class="home-wall-controls" aria-label="Show image controls" hidden>
+          <button type="button" id="flyer-prev">Previous</button>
+          <button type="button" id="flyer-next">Next</button>
+          <button type="button" id="flyer-pause">Pause</button>
+        </div>
+        <span id="flyer-announcement" class="sr-only" aria-live="polite"></span>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer home-footer"><p>Homegrown in Idaho. Built by <a href="https://treasurevalleytechtavern.com/">Treasure Valley Tech Tavern</a>.</p></footer>
+</body>
+</html>

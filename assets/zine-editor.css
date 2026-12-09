@@ -1,0 +1,38 @@
+.zine-editor-form, #editor-workspace { max-width: 54rem; }
+.zine-editor-form fieldset { display: grid; gap: .7rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.zine-editor-form legend { margin-block-end: .75rem; font-weight: 700; }
+.zine-editor-form label, .editor-toolbar label { display: grid; gap: .2rem; font-weight: 650; }
+.zine-editor-form input, .zine-editor-form select, .zine-editor-form textarea { width: 100%; }
+.zine-editor-form textarea {
+  padding: .65rem;
+  border: 1px solid var(--scene-control);
+  background: var(--scene-canvas);
+  color: var(--scene-ink);
+  font: inherit;
+}
+.zine-editor-form textarea[name="body"] { font-family: var(--scene-mono); }
+.zine-editor-form .editor-help { margin: -.5rem 0 .25rem; color: var(--muted); font-size: .85rem; }
+.editor-toolbar, .editor-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .5rem; }
+.editor-toolbar label { flex: 1 1 16rem; min-width: 0; }
+.editor-toolbar select { width: 100%; min-width: 0; }
+.editor-actions button { width: auto; }
+.editor-preview { padding: .8rem; border: 1px dashed var(--scene-control); }
+.editor-images { padding: 0; }
+.editor-images li { display: grid; gap: .6rem; padding: .8rem; border: 1px solid var(--scene-rule); margin-block: .5rem; }
+.editor-images img { max-width: 100%; max-height: 13rem; }
+.editor-images button { justify-self: start; }
+#publication-status { margin-block: .7rem 1.2rem; }
+.zine-editor-form .editor-relationships { padding: .75rem; border: 1px solid var(--scene-rule); }
+.editor-relationships .editor-toolbar label:first-child { flex: 0 1 9rem; }
+.relationship-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.relationship-list:empty { display: none; }
+.relationship-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .6rem; }
+.relationship-list small { color: var(--muted); }
+.zine-editor-form input:not([type="search"], [type="file"]) {
+  min-height: 44px;
+  padding: .45rem .65rem;
+  border: 1px solid var(--scene-control);
+  background: var(--scene-canvas);
+  color: var(--scene-ink);
+  font: inherit;
+}

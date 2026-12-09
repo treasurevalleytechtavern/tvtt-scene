@@ -1,3 +1,4 @@
+import { mountProfileCommunity } from './community-links.mjs';
 import { readDirectory } from './api.mjs';
 import { profileContent } from './profile-template.mjs';
 import { usePhotoFallback } from './presentation.mjs';
@@ -5,6 +6,7 @@ import { showListings } from './show-card.mjs';
 
 const main = document.querySelector('#main');
 const profile = document.querySelector('#artist-profile');
+const community = mountProfileCommunity(main, 'artist', main.dataset.artistId);
 const shows = document.querySelector('#artist-shows') || document.createElement('section');
 shows.id = 'artist-shows';
 shows.classList.add('profile-section');
@@ -57,6 +59,7 @@ try {
     if (listings) shows.innerHTML = listings;
     else shows.remove();
   } else {
+    community?.remove();
     profile.innerHTML = '<h1>Artist page unavailable</h1><p>Browse the Artist Directory to discover other artists.</p>';
     shows.remove();
   }

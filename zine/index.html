@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Zine | Scene Treasure Valley</title>
+  <meta name="description" content="Field guides, artist spotlights, and stories from the Treasure Valley music scene.">
+  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/zine/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Zine | Scene Treasure Valley">
+  <meta property="og:description" content="Field guides, artist spotlights, and stories from the Treasure Valley music scene.">
+  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/zine/">
+  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <script type="module" src="/assets/zine.mjs"></script>
+</head>
+<body class="scene scene-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="scene-masthead scene-masthead--compact">
+    <a class="scene-lockup" href="/" aria-label="Scene Treasure Valley home">
+      <span class="scene-wordmark">scene<span>.</span></span>
+      <span class="scene-region">Treasure<br>Valley</span>
+    </a>
+    <div class="scene-masthead-notes">
+      <p>For the love of local music.<br><span>Homegrown in Idaho.</span></p>
+      <p class="scene-credit"><span>Built by</span>Treasure Valley<br>Tech Tavern</p>
+    </div>
+  </header>
+  <nav class="scene-section-nav" aria-label="Main navigation">
+    <a href="/artists/">Artists</a>
+    <a href="/shows/">Shows</a>
+    <a href="/venues/">Venues</a>
+    <a href="/zine/" aria-current="page">The Zine</a>
+    <a class="scene-contribute-link" href="/community/">Community</a>
+  </nav>
+  <main id="main" class="scene-inside" tabindex="-1">
+    <section id="zine-index" aria-labelledby="zine-title">
+      <h1 id="zine-title">The Zine</h1>
+      <p class="home-kicker">Field guides, artist spotlights, and stories from the Treasure Valley music scene.</p>
+      <div class="zine-filters">
+        <label id="zine-filter-label" hidden>Article type <select id="zine-filter"><option value="">All types</option></select></label>
+        <label id="zine-topic-label" hidden>Topic <select id="zine-topic"><option value="">All topics</option></select></label>
+      </div>
+      <p id="zine-status" role="status">Checking for stories…</p>
+      <noscript><p>Enable JavaScript to read The Zine.</p></noscript>
+      <div id="zine-list" class="zine-list"></div>
+    </section>
+    <article id="zine-article" class="zine-article" hidden></article>
+  </main>
+  <footer class="site-footer home-footer"><p>Homegrown in Idaho. Built by <a href="https://treasurevalleytechtavern.com/">Treasure Valley Tech Tavern</a>.</p></footer>
+</body>
+</html>

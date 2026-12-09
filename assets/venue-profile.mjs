@@ -1,3 +1,4 @@
+import { mountProfileCommunity } from './community-links.mjs';
 import { readPublishedVenues, readShowExtras, readVenueShows } from './home-data.mjs';
 import { venueSources } from './listing-sources.mjs';
 import { escapeHtml, publicUrl } from './profile-template.mjs';
@@ -13,6 +14,7 @@ const list = document.getElementById('venue-show-list');
 const allShows = document.getElementById('venue-all-shows');
 const jumpToShows = document.getElementById('venue-jump-shows');
 const { venueId, venueSlug } = main.dataset;
+const community = mountProfileCommunity(main, 'venue', venueId);
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   weekday: 'short', month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC'
 });
@@ -119,6 +121,7 @@ try {
   if ((venue && venue.slug !== venueSlug) || (!venue && registry.status === 'fulfilled' && !publicVenue)) {
     const heading = document.createElement('h1');
     heading.textContent = 'Venue page unavailable';
+    community?.remove();
     profile.replaceChildren(heading);
     shows.remove();
   } else {

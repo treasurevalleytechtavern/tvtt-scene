@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community | Scene Treasure Valley</title>
+  <meta name="description" content="Get involved with Scene Treasure Valley. Suggest a listing, share a show, or help document local music.">
+  <link rel="canonical" href="https://scene.treasurevalleytechtavern.com/community/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Community | Scene Treasure Valley">
+  <meta property="og:description" content="Get involved with scene. and help document Treasure Valley music.">
+  <meta property="og:url" content="https://scene.treasurevalleytechtavern.com/community/">
+  <meta property="og:image" content="https://scene.treasurevalleytechtavern.com/assets/scene-social.png">
+  <link rel="icon" href="/assets/scene.favicon.png" type="image/png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/scene.css">
+  <link rel="stylesheet" href="/assets/home.css">
+  <link rel="stylesheet" href="/assets/community.css">
+  <script type="module" src="/assets/community.mjs"></script>
+</head>
+<body class="scene scene-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="scene-masthead scene-masthead--compact">
+    <a class="scene-lockup" href="/" aria-label="Scene Treasure Valley home">
+      <span class="scene-wordmark">scene<span>.</span></span>
+      <span class="scene-region">Treasure<br>Valley</span>
+    </a>
+    <div class="scene-masthead-notes">
+      <p>For the love of local music.<br><span>Homegrown in Idaho.</span></p>
+      <a class="scene-credit" href="https://treasurevalleytechtavern.com/"><span>Built by</span>Treasure Valley<br>Tech Tavern</a>
+    </div>
+  </header>
+  <nav class="scene-section-nav" aria-label="Main navigation">
+    <a href="/artists/">Artists</a>
+    <a href="/shows/">Shows</a>
+    <a href="/venues/">Venues</a>
+    <a href="/zine/">The Zine</a>
+    <a class="scene-contribute-link" href="/community/" aria-current="page">Community</a>
+  </nav>
+  <main id="main" class="scene-inside community-page" tabindex="-1">
+    <section id="about" class="community-intro" aria-labelledby="about-title">
+      <h1 id="about-title">About scene.</h1>
+      <p>Scene is an independent passion project for discovering, experiencing and supporting local music in the Treasure Valley.</p>
+      <p>Find a band you haven’t heard, figure out what’s playing this weekend, or get to know the venues that make room for live music. The Zine and community contributions help document the people, places and nights that make this scene worth showing up for.</p>
+      <p><strong>Scene is free to use and free to be featured on.</strong></p>
+      <a class="home-text-link" href="#get-involved">Get involved <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section id="behind-the-scene" class="community-behind" aria-labelledby="behind-title">
+      <div>
+        <h2 id="behind-title">Behind the scene.</h2>
+        <p>I’m Cambria. I’m a third-generation Idahoan, a live music lover, and a technology nerd with over a decade of professional web experience. I go to local shows, find bands I want to hear again, and keep coming back for the people and rooms that make those nights happen.</p>
+        <p>I built and maintain scene. because I can use what I know about the web to support the musicians, venues, and people making local culture. This is one way I can give back to the scene I love.</p>
+        <a href="https://www.instagram.com/cambriaofboise/">@cambriaofboise on Instagram</a>
+      </div>
+      <figure class="community-portrait">
+        <span class="home-tape" aria-hidden="true"></span>
+        <div class="community-portrait-space">Portrait coming soon</div>
+        <figcaption>Cambria</figcaption>
+      </figure>
+    </section>
+
+    <section id="get-involved" aria-labelledby="involved-title">
+      <h2 id="involved-title">Get involved</h2>
+      <p>See something that needs a correction? Got a show coming up? Send it in. You don’t need an account, and we review submissions before making changes to the site.</p>
+      <ul class="community-actions">
+        <li id="artists"><a href="/community/?request=artist#submit">Get your artist or band listed <span aria-hidden="true">↗</span></a></li>
+        <li id="venues"><a href="/community/?request=venue#submit">Get your venue listed <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/community/?request=update#submit">Update an existing profile <span aria-hidden="true">↗</span></a></li>
+        <li id="shows"><a href="/community/?request=show#submit">Submit an upcoming show <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/community/?request=correction#submit">Suggest a correction <span aria-hidden="true">↗</span></a></li>
+        <li><a href="/community/?request=removal#submit">Request removal of a listing <span aria-hidden="true">↗</span></a></li>
+        <li id="contributions"><a href="/community/?request=contribute#submit">Contribute to scene. <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <section id="submit" class="community-submit" aria-labelledby="submit-title">
+        <h3 id="submit-title" tabindex="-1">Send a submission</h3>
+        <form id="community-form" hidden>
+          <fieldset id="community-fields">
+            <legend class="sr-only">Submission details</legend>
+            <label>What would you like to do?
+              <select name="kind" aria-describedby="submission-guidance" required>
+                <option value="artist">Get an artist or band listed</option>
+                <option value="venue">Get a venue listed</option>
+                <option value="update">Update a profile</option>
+                <option value="show">Submit an upcoming show</option>
+                <option value="correction">Suggest a correction</option>
+                <option value="removal">Request removal of a listing</option>
+                <option value="contribute">Contribute to scene.</option>
+              </select>
+            </label>
+            <p id="submission-guidance"></p>
+            <p id="submission-record" hidden></p>
+            <label>Name or title <input name="subject" maxlength="160" required></label>
+            <label>Your email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Details <textarea name="details" rows="5" maxlength="6000" required></textarea></label>
+            <label>Reference link (optional) <input name="source" type="url" maxlength="1500"></label>
+            <div hidden><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button type="submit">Send for review</button>
+          </fieldset>
+        </form>
+        <p id="community-status" role="status"></p>
+        <p id="community-contact" hidden>You can also <a href="mailto:issues@treasurevalleytechtavern.com">email scene. for help with the form</a></p>
+        <noscript><p>Enable JavaScript to send a submission. If you need help with the form, <a href="mailto:issues@treasurevalleytechtavern.com">email scene.</a>.</p></noscript>
+      </section>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <div class="community-faq">
+        <div class="community-faq-column">
+        <section aria-labelledby="faq-about"><h3 id="faq-about">About scene.</h3>
+          <details><summary>What is scene.?</summary><p>It’s an independent guide to Treasure Valley artists, venues and live music, with a zine about discovering and supporting local music.</p></details>
+          <details><summary>Who is behind scene.?</summary><p>Scene is an independent Treasure Valley Tech Tavern project. <a href="#behind-the-scene">Meet the person behind it</a>.</p></details>
+          <details><summary>Is it free to use and be featured?</summary><p>Yes. Browsing, being featured, and submitting information are free.</p></details>
+        </section>
+        <section aria-labelledby="faq-directory"><h3 id="faq-directory">Artists and venues</h3>
+          <details><summary>How did I end up on scene.?</summary><p>Your name may have turned up on a show bill, in a recommendation, or while researching local artists and venues.</p></details>
+          <details><summary>Who can be featured?</summary><p>Scene prioritizes Treasure Valley musicians and the venues that host live music, across genres, audience sizes, and experience levels. The Artist Directory also includes touring acts with ties to the area. A listing is an editorial inclusion. It carries no formal affiliation or endorsement.</p></details>
+          <details><summary>Where does my information come from?</summary><p>Listings draw on publicly available sources such as artist pages, venue listings, and show announcements, along with information people submit. AI can assist with research and editorial preparation. Details can still be incomplete or wrong, so first-hand corrections are welcome.</p></details>
+          <details><summary>Who writes my biography or description?</summary><p>Profile copy is put together from details people send in and public sources. AI may help with research or drafting. Have a bio you’d rather use? <a href="/community/?request=update#submit">Send it in</a>.</p></details>
+          <details><summary>How do I get listed?</summary><p><a href="/community/?request=artist#submit">Suggest an artist</a> or <a href="/community/?request=venue#submit">suggest a venue</a>. Include where you’re based, links to your work or events, and a little about your connection to local music.</p></details>
+          <details><summary>Can I provide my own biography or preferred photograph?</summary><p>Yes. <a href="/community/?request=update#submit">Send the wording or a photo link</a> you’d like us to use. For photos, include permission to publish and the credit you want displayed.</p></details>
+          <details><summary>How do I update my information?</summary><p>Use the update link on your profile or <a href="/community/?request=update#submit">send an update here</a>. Tell us what needs to change and include your profile link if you have it.</p></details>
+          <details><summary>What if my band is inactive, on hiatus or no longer together?</summary><p><a href="/community/?request=update#submit">Send a status update</a>. The directory can mark your status while keeping the profile available as part of the local music record.</p></details>
+          <details><summary>Can I request to have my listing removed?</summary><p>Yes. <a href="/community/?request=removal#submit">Send a removal request</a> with a link to the listing and how you’re connected to it.</p></details>
+        </section>
+        </div>
+        <div class="community-faq-column">
+        <section aria-labelledby="faq-shows"><h3 id="faq-shows">Shows and events</h3>
+          <details><summary>How do I submit an upcoming show?</summary><p><a href="/community/?request=show#submit">Send the show details</a>. Include the date, venue, lineup, and a public event or ticket link if available.</p></details>
+          <details><summary>Why isn’t my upcoming show listed?</summary><p>The announcement might be new, or the details may need checking. <a href="/community/?request=show#submit">Send in the show</a> with a link if you have one.</p></details>
+          <details><summary>Why doesn’t scene. list every concert in the Treasure Valley?</summary><p>The calendar focuses on finding local music and drawing people into the rooms that host it. Venue and promoter calendars are also great places to check for more shows.</p></details>
+          <details><summary>How do I report a cancellation, lineup change or incorrect event information?</summary><p><a href="/community/?request=correction#submit">Report the change</a> with the show name, date and source, such as the venue or promoter’s announcement.</p></details>
+        </section>
+        <section aria-labelledby="faq-contributions"><h3 id="faq-contributions">Community contributions</h3>
+          <details><summary>How can I contribute to scene.?</summary><p><a href="/community/?request=contribute#submit">Send in an idea</a>. That could be a tip about a band, photos you have permission to share, or a story you’d like to tell.</p></details>
+          <details><summary>Can I recommend an artist or venue?</summary><p>Yes. Suggest an <a href="/community/?request=artist#submit">artist</a> or <a href="/community/?request=venue#submit">venue</a>, and tell us what people should check out first.</p></details>
+          <details><summary>Can I contribute photography?</summary><p>Yes. <a href="/community/?request=contribute#submit">Share a link to your photos</a> with the artist, venue or show, the photographer’s credit, and confirmation you have permission to share them with scene. for publication.</p></details>
+          <details><summary>Can I contribute stories, interviews or ideas?</summary><p>Yes. <a href="/community/?request=contribute#submit">Send a pitch</a> with a short description and why it matters to people here. Ideas for artist interviews, scene history and ways to support local music are welcome.</p></details>
+          <details><summary>Can I get help building a website or managing my social media?</summary><p>Scene doesn’t offer professional digital services. Artists and venues looking for help with a website, social media or another digital project can <a href="https://treasurevalleytechtavern.com/contact/">reach out to Treasure Valley Tech Tavern</a>.</p></details>
+        </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-paper community-support" aria-labelledby="support-title">
+      <h2 id="support-title">Support your local scene.</h2>
+      <ul>
+        <li>Go to the show.</li>
+        <li>Discover the opener.</li>
+        <li>Buy the merch.</li>
+        <li>Bring a friend.</li>
+        <li>Share the music.</li>
+        <li>Support your local venues.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer home-footer">
+    <nav aria-label="Footer navigation">
+      <a href="#about">About scene.</a>
+      <a href="#get-involved">Get involved</a>
+      <a href="https://treasurevalleytechtavern.com/contact/">Contact</a>
+    </nav>
+    <p>Homegrown in Idaho. Built by <a href="https://treasurevalleytechtavern.com/">Treasure Valley Tech Tavern</a>.</p>
+  </footer>
+</body>
+</html>

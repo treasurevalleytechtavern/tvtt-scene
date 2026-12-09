@@ -90,6 +90,10 @@ async function load() {
     artists = (await readDirectory()).filter(artist => validSlug(artist.slug));
     const options = Array.from(new Set(artists.flatMap(artist => artist.genres))).sort(nameOrder.compare);
     form.elements.genre.replaceChildren(new Option('All genres', ''), ...options.map(genre => new Option(genre)));
+    const params = new URLSearchParams(location.search);
+    const selectedGenre = params.get('genre');
+    if (options.includes(selectedGenre)) form.elements.genre.value = selectedGenre;
+    if (params.get('category') === 'local') form.elements.category.value = 'local';
     form.hidden = false;
     render();
   } catch {

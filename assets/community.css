@@ -1,0 +1,44 @@
+.community-page { gap: clamp(2rem, 5vw, 4rem); }
+.community-page > section:not(.home-paper) { padding-block: .6rem 1rem; }
+.community-page > section + section:not(.home-paper) { border-block-start: 1px solid var(--scene-rule); padding-block-start: clamp(1.25rem, 3.5vw, 2.2rem); }
+.community-page h1 { font-size: clamp(2.2rem, 6vw, 4.25rem); }
+.community-page h2 { margin-block-end: .85rem; }
+.community-page p { max-width: 68ch; margin-block: .7rem; }
+.community-intro > p:first-of-type { font-size: clamp(1.1rem, 3vw, 1.35rem); }
+.community-behind { display: grid; gap: 1.5rem; align-items: start; }
+.community-portrait {
+  position: relative;
+  --tape-rotation: -6deg;
+  width: min(100%, 13rem);
+  margin: .45rem .4rem .6rem;
+  padding: .55rem;
+  transform: rotate(-2deg);
+  background: var(--home-paper);
+  color: var(--home-ink);
+}
+.community-portrait-space { display: grid; place-items: center; aspect-ratio: 1.12; padding: .5rem; background: #282828; color: #eee; text-align: center; font: .85rem var(--scene-mono); }
+.community-portrait img { display: block; width: 100%; height: auto; }
+.community-portrait figcaption { padding: .3rem 0 0; font: 700 1rem var(--scene-mono); }
+.community-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .45rem 1rem; margin: 1.15rem 0 1.6rem; padding: 0; list-style: none; }
+.community-actions a { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--scene-control); text-decoration: none; font-weight: 700; }
+.community-actions a:hover { background: var(--scene-hover); text-decoration: underline; }
+.community-submit { max-width: 48rem; padding: clamp(.8rem, 3.5vw, 1.55rem); border: 1px dashed var(--scene-control); }
+.community-submit form { margin-block-start: .75rem; }
+.community-submit fieldset { display: grid; gap: .75rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.community-submit label { display: grid; gap: .2rem; font-weight: 650; }
+.community-submit :is(input, select, textarea) { width: 100%; color: var(--scene-ink); font: inherit; }
+.community-submit :is(input, textarea) { min-height: 44px; padding: .5rem; border: 1px solid var(--scene-control); background: #111; }
+.community-submit button { justify-self: start; }
+#submission-guidance, #submission-record { margin: -.2rem 0 .15rem; color: var(--muted); }
+.community-faq { display: grid; gap: 1.25rem 2rem; align-items: start; }
+.community-faq-column { display: grid; gap: 1.25rem; }
+.community-faq h3 { font-family: var(--scene-mono); margin-block: .15rem .6rem; }
+.community-faq details { border-block-end: 1px solid var(--scene-rule); }
+.community-faq summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 600; }
+.community-faq details p { margin: 0 0 1rem; padding-inline-start: 1rem; }
+.community-support { margin-inline: .4rem; }
+.community-support ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: 0; margin-block: .7rem .25rem; font: 700 1rem/1.4 var(--scene-mono); }
+@media (min-width: 45rem) {
+  .community-behind { grid-template-columns: minmax(0, 40rem) 14rem; }
+  .community-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
