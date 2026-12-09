@@ -287,11 +287,15 @@
 .scene .artist-image[src*="/artists/subvert-band.png"] { object-position: 50% 14%; }
 .scene .artist-image[src*="/karateriot-1024x1024.jpeg"] { object-position: 50% 45%; }
 .scene .artist-image[src*="/ThoughtsOnBowlingEdited-13.jpg"] { object-position: 50% 45%; }
-.scene .artist-image[src*="/pserp-photo_PLUMVISION_IMG_7749"] { object-position: 50% 48%; }
-.scene .artist-image[src*="/trauma-kit/Photo-02-04-2026-13-25-00.jpg"] { object-position: 50% 62%; }
-.scene .artist-image[src*="/0033057285_10.jpg"] { object-position: 50% 66%; }
 .scene .artist-image[src*="/ec30edbd-e7d1-4c79-929d-af54a3cf4bc8/"] { object-position: 50% 36%; }
-.scene .artist-image[src*="/3E427BF6-1A61-47C0-A556-1FC22421889E-"] {
+
+/* These portraits need the full frame to show the band members. */
+.scene .artist-image:is(
+  [src*="/pserp-photo_PLUMVISION_IMG_7749"],
+  [src*="/trauma-kit/Photo-02-04-2026-13-25-00.jpg"],
+  [src*="/0033057285_10.jpg"],
+  [src*="/3E427BF6-1A61-47C0-A556-1FC22421889E-"]
+) {
   object-fit: contain;
   object-position: center;
 }

@@ -45,7 +45,17 @@
       </form>
       <noscript><p>Enable JavaScript to search Scene and see upcoming shows. You can also visit the <a href="/artists/">artist directory</a>.</p></noscript>
       <p id="search-status" role="status" hidden></p>
-      <ul id="search-results" hidden></ul>
+      <ul id="search-results" class="home-search-list" hidden></ul>
+      <dialog id="search-dialog" class="home-search-dialog" aria-labelledby="search-dialog-title">
+        <header class="home-search-dialog-header">
+          <h2 id="search-dialog-title">Search results</h2>
+          <form method="dialog"><button type="submit" autofocus>Close</button></form>
+        </header>
+        <div class="home-search-dialog-body">
+          <p id="search-dialog-status" role="status"></p>
+          <ul id="search-dialog-results" class="home-search-list" hidden></ul>
+        </div>
+      </dialog>
     </section>
 
     <section class="home-paper home-intro" aria-labelledby="home-title">

@@ -13,6 +13,10 @@ const query = get('search-query');
 const type = get('search-type');
 const results = get('search-results');
 const searchStatus = get('search-status');
+const searchDialog = get('search-dialog');
+const dialogTitle = get('search-dialog-title');
+const dialogStatus = get('search-dialog-status');
+const dialogResults = get('search-dialog-results');
 const showLink = event => '#show-' + event.event_id;
 const nextShows = get('home-shows');
 const moreShows = get('more-shows');
@@ -35,15 +39,26 @@ function renderSearch() {
   if (kinds.some(kind => sources[kind] === 'loading')) notes.push('Searching published listings…');
   const unavailable = kinds.filter(kind => sources[kind] === 'error').map(kind => kind.toLowerCase() + 's');
   if (unavailable.length) notes.push(`Could not load ${unavailable.join(' and ')}.`);
-  searchStatus.textContent = [
+  const message = [
     matches.length ? `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`
       : notes.length ? '' : 'No matches.',
     ...notes
   ].filter(Boolean).join(' ');
-  results.innerHTML = matches.map(item => `<li><b>${item.type}</b>
-    <a href="${item.href}">${escapeHtml(item.label)}</a>
+  const markup = matches.map(item => `<li><b>${item.type}</b>
+    <a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>
     ${item.meta ? `<span>${escapeHtml(item.meta)}</span>` : ''}</li>`).join('');
+  searchStatus.textContent = message;
+  results.innerHTML = markup;
   results.hidden = matches.length === 0;
+  if (searchDialog.open) {
+    const focusedHref = dialogResults.contains(document.activeElement) && document.activeElement.href;
+    dialogStatus.textContent = message;
+    dialogResults.innerHTML = markup;
+    dialogResults.hidden = matches.length === 0;
+    if (focusedHref) {
+      Array.from(dialogResults.querySelectorAll('a')).find(link => link.href === focusedHref)?.focus({ preventScroll: true });
+    }
+  }
 }
 
 function result(type, label, href, meta, key) {
@@ -69,17 +84,22 @@ function formatShowDescription(copy) {
   );
 }
 
-function showMarkup(event, extras) {
-  const { artists = [], ticket = '', source = '', attachment = '' } = extras.get(event.publication_id) ?? {};
+function showMarkup(event, extras, localArtistIds) {
+  const { artists = [], artistIds, ticket = '', source = '', attachment = '' } = extras.get(event.publication_id) ?? {};
   const date = new Date(event.event_date + 'T12:00:00Z');
   const meta = [event.venue_name, artists.join(', ')].filter(Boolean).join(' · ');
+  const lineup = artists.map(name => {
+    const label = escapeHtml(name);
+    return localArtistIds.has(artistIds?.get(name)) ? `<strong>${label}</strong>` : label;
+  }).join(', ');
+  const metaMarkup = [escapeHtml(event.venue_name || ''), lineup].filter(Boolean).join(' · ');
   const location = [event.venue_city, event.venue_region].filter(Boolean).join(', ');
   const copy = event.description || event.short_description;
   const tickets = showTicketMarkup({ ...event, name: event.event_name, ticket_url: ticket, info_url: source || attachment });
   return `<li><details class="home-show" id="show-${event.event_id}">
     <summary aria-label="${escapeHtml([showDate(event), event.event_name, meta].filter(Boolean).join(' · '))}">
       <time datetime="${event.event_date}" aria-hidden="true"><span>${shortMonth.format(date)}</span>${event.event_date.slice(-2)}</time>
-      <span><strong>${escapeHtml(event.event_name)}</strong>${meta ? `<span class="home-show-meta">${escapeHtml(meta)}</span>` : ''}</span>
+      <span><strong>${escapeHtml(event.event_name)}</strong>${metaMarkup ? `<span class="home-show-meta">${metaMarkup}</span>` : ''}</span>
     </summary>
     <div class="home-show-copy">
       ${location ? `<p>${escapeHtml(location)}</p>` : ''}
@@ -251,9 +271,9 @@ function startWall(queue) {
   render();
 }
 
-async function loadArtists() {
+async function loadArtists(artistDirectory) {
   try {
-    const artists = await readDirectory();
+    const artists = await artistDirectory;
     const profiles = artists.filter(artist => validSlug(artist.slug));
     fillRandomPhoto('.home-photo--artists', profiles.map(artist => ({ url: artist.profile_image_url, name: artist.name })));
     index.Artist = profiles
@@ -284,13 +304,14 @@ async function loadVenues(schedule, showExtras) {
   renderSearch();
 }
 
-async function loadShows(schedule, showExtras) {
+async function loadShows(schedule, showExtras, artistDirectory) {
   const showsStatus = get('shows-status');
   const wallStatus = get('wall-status');
   try {
-    const [events, { extras, failures }] = await Promise.all([schedule, showExtras]);
-    nextShows.innerHTML = events.slice(0, previews).map(event => showMarkup(event, extras)).join('');
-    get('remaining-shows').innerHTML = events.slice(previews).map(event => showMarkup(event, extras)).join('');
+    const [events, { extras, failures }, artists] = await Promise.all([schedule, showExtras, artistDirectory.catch(() => [])]);
+    const localArtistIds = new Set(artists.filter(artist => artist.id && artist.classification === 'local').map(artist => artist.id));
+    nextShows.innerHTML = events.slice(0, previews).map(event => showMarkup(event, extras, localArtistIds)).join('');
+    get('remaining-shows').innerHTML = events.slice(previews).map(event => showMarkup(event, extras, localArtistIds)).join('');
     nextShows.hidden = !events.length;
     moreShows.hidden = events.length <= previews;
     showsStatus.hidden = Boolean(events.length) && !failures.has('lineups');
@@ -334,14 +355,31 @@ if (new URLSearchParams(location.search).get('type') === 'venue') {
   renderSearch();
 }
 form.addEventListener('input', renderSearch);
-form.addEventListener('submit', event => { event.preventDefault(); renderSearch(); });
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!searchWords(query.value).length && !type.value) {
+    query.focus();
+    return;
+  }
+  const term = query.value.trim();
+  dialogTitle.textContent = term ? `Search results for “${term}”` : 'Search results';
+  searchDialog.showModal();
+  dialogResults.parentElement.scrollTop = 0;
+  renderSearch();
+});
+dialogResults.addEventListener('click', event => {
+  if (event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    searchDialog.close();
+  }
+});
 window.addEventListener('hashchange', openShowFromLink);
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#show-"]');
   if (link?.hash === location.hash) openShowFromLink();
 });
-void loadArtists();
+const artistDirectory = readDirectory();
+void loadArtists(artistDirectory);
 const schedule = readLocalShows();
 const showExtras = schedule.then(readShowExtras);
-void loadShows(schedule, showExtras);
+void loadShows(schedule, showExtras, artistDirectory);
 void loadVenues(schedule, showExtras);
