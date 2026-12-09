@@ -315,6 +315,22 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
 .zine-gallery figure { margin: 0; }
 .zine-gallery img { display: block; max-width: 100%; max-height: 36rem; height: auto; object-fit: contain; }
 .zine-gallery figcaption { color: var(--muted); font-size: .85rem; padding-block-start: .4rem; }
+@media (min-width: 60rem) {
+  .zine-article:has(> .zine-lead) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+    width: min(100%, 68rem);
+  }
+  .zine-article:has(> .zine-lead) > :not(.zine-lead, .zine-copy) { grid-column: 1 / -1; }
+  .zine-article:has(> .zine-lead) > .home-text-link { justify-self: start; }
+  .zine-article:has(> .zine-lead) > header .zine-summary { max-width: 65ch; }
+  .zine-article:has(> .zine-lead) > .zine-audio { width: min(100%, 46rem); }
+  .zine-article > .zine-lead { grid-column: 1; }
+  .zine-article:has(> .zine-lead) > .zine-copy { grid-column: 2; margin-block-start: 1.5rem; }
+  .zine-article:has(> .zine-lead) > .zine-copy > :first-child { margin-block-start: 0; }
+}
 .zine-filters { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; }
 .zine-filters label { display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .zine-filters select { width: auto; max-width: 70vw; }
