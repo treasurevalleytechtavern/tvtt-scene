@@ -222,20 +222,18 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
 }
 .crate-controls { display: grid; justify-items: start; gap: .6rem; }
 .crate-genres {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: .4rem;
   width: 100%;
 }
 .scene .crate-genres button {
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 1;
-  justify-content: center;
-  text-align: center;
+  flex: 0 0 auto;
+  padding-inline: .75rem;
   border-radius: 0;
   font: 700 .75rem/1.25 var(--scene-mono);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .scene .crate-genres button[aria-pressed="true"],
 .scene .mixtape-track[aria-pressed="true"] {
