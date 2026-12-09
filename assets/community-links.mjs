@@ -1,3 +1,5 @@
+import { sceneNavigationMarkup } from './scene-navigation.mjs';
+
 export function communityHref(kind, record, id, name) {
   const params = new URLSearchParams({ request: kind });
   if (record && id && name) {
@@ -11,12 +13,16 @@ export function communityHref(kind, record, id, name) {
 export function mountProfileCommunity(main, record, id) {
   const name = main.querySelector('h1')?.textContent.trim();
   if (!id || !name) return null;
-  const nav = document.querySelector('.scene-menu');
-  if (nav && !nav.querySelector('a[href="/community/"]')) {
-    const link = document.createElement('a');
-    link.href = '/community/';
-    link.textContent = 'Community';
-    nav.append(link);
+  const legacy = document.querySelector('.scene-masthead .scene-menu');
+  if (legacy) {
+    const header = legacy.closest('.scene-masthead');
+    const lockup = header.querySelector('a.scene-lockup');
+    if (lockup) {
+      lockup.href = '/';
+      lockup.setAttribute('aria-label', 'Scene Treasure Valley home');
+    }
+    legacy.remove();
+    header.insertAdjacentHTML('afterend', sceneNavigationMarkup(record === 'artist' ? 'artists' : 'venues', 'location'));
   }
   const section = document.createElement('section');
   section.className = 'profile-community';
