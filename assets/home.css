@@ -223,15 +223,18 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
 .crate-controls { display: grid; justify-items: start; gap: .6rem; }
 .crate-genres {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr));
   gap: .4rem;
   width: 100%;
 }
 .scene .crate-genres button {
-  justify-content: start;
-  text-align: start;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  justify-content: center;
+  text-align: center;
   border-radius: 0;
-  font-family: var(--scene-mono);
+  font: 700 .75rem/1.25 var(--scene-mono);
   text-transform: uppercase;
 }
 .scene .crate-genres button[aria-pressed="true"],
