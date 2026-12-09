@@ -14,7 +14,7 @@ function artistCard(artist) {
     <span class="home-photo">${image ? `<img class="artist-image" src="${escapeHtml(image)}" alt="${escapeHtml(artist.profile_image_alt_text)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
       <span aria-hidden="true">Photo unavailable</span></span>
     <span class="home-polaroid-label"><strong>${escapeHtml(artist.name)}</strong><span>${escapeHtml(meta)}</span></span>
-    ${image && credit ? `<small class="crate-credit">Photo by ${escapeHtml(credit)}</small>` : ''}
+    ${image && credit ? `<small class="crate-credit">${escapeHtml(credit)}</small>` : ''}
   </a>`;
 }
 
