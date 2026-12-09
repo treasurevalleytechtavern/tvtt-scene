@@ -72,8 +72,7 @@
         <h1 id="crates-title">Dig Through the Crates</h1>
         <p class="home-kicker">Find your next favorite Treasure Valley artist.</p>
         <div id="crate-controls" class="crate-controls" hidden>
-          <label for="crate-genre">Genre</label>
-          <select id="crate-genre"><option value="">All genres</option></select>
+          <div id="crate-genres" class="crate-genres" role="group" aria-label="Browse artists by genre"></div>
           <button type="button" id="crate-shuffle">Shuffle</button>
         </div>
         <p id="crate-status" role="status">Looking through the artist directory…</p>
@@ -82,9 +81,15 @@
       </section>
       <section class="listening-station" aria-labelledby="listening-title">
         <h2 id="listening-title">The Listening Station</h2>
-        <div class="mixtape" aria-hidden="true"><div class="mixtape-label"><span>Side A / Treasure Valley</span><strong>Local Mixtape.</strong><div class="mixtape-reels"><i></i><i></i></div></div><div class="mixtape-base"></div></div>
+        <figure class="mixtape" aria-label="Local Mixtape cassette">
+          <img src="/assets/local-mixtape-cassette.jpg" alt="" width="1296" height="890" decoding="async">
+          <figcaption class="mixtape-label" aria-hidden="true"><span>Side A / Treasure Valley</span><strong>Local Mixtape.</strong></figcaption>
+        </figure>
         <p id="listening-status" role="status">Checking for local music…</p>
-        <ol id="listening-list" class="listening-list"></ol>
+        <p id="mixtape-week" class="mixtape-week" hidden></p>
+        <iframe id="mixtape-player" class="mixtape-player" title="Local Mixtape on Spotify" height="152"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" hidden></iframe>
+        <ol id="listening-list" class="listening-list" aria-label="Tracks in this week’s mixtape"></ol>
       </section>
     </div>
 

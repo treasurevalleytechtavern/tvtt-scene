@@ -1,8 +1,9 @@
-import { artistActivityLabel, artistLinks, escapeHtml, publicUrl } from './profile-template.mjs';
+import { artistActivityLabel, escapeHtml, publicUrl } from './profile-template.mjs';
 import { usePhotoFallback } from './presentation.mjs';
+import { genreFamilies, matchesGenreFamily } from './crate-genres.mjs';
+import { renderMixtape } from './local-mixtape.mjs';
 
 const get = id => document.getElementById(id);
-const musicPlatforms = new Set(['bandcamp', 'spotify', 'apple', 'soundcloud', 'youtube']);
 const artistHref = artist => `/artists/${artist.slug}/`;
 
 function artistCard(artist) {
@@ -31,38 +32,36 @@ function sample(artists, count, previous = []) {
   return [...fresh, ...repeats].slice(0, count);
 }
 
-function musicLinks(artist) {
-  const links = artistLinks(artist).filter(link => musicPlatforms.has(link.icon));
-  const video = publicUrl(artist.youtube_video_url);
-  if (video && ['youtube.com', 'www.youtube.com', 'youtu.be', 'm.youtube.com'].includes(new URL(video).hostname) &&
-      !links.some(link => link.icon === 'youtube')) links.push({ url: video, label: 'YouTube' });
-  return links;
-}
-
-function listeningRow(artist, links) {
-  return `<li><div><a class="listening-artist" href="${artistHref(artist)}">${escapeHtml(artist.name)}</a>
-    ${artist.genres?.length ? `<span class="listening-genre">${escapeHtml(artist.genres[0])}</span>` : ''}</div>
-    <ul class="listening-links">${links.map(({ url, label }) => `<li><a href="${escapeHtml(url)}" aria-label="Listen to ${escapeHtml(artist.name)} on ${label}">${label} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul></li>`;
-}
-
 export function startDiscovery(artists) {
   const local = artists.filter(artist => artist.classification === 'local' && !artistActivityLabel(artist));
-  const genres = Array.from(new Set(local.flatMap(artist => artist.genres ?? []))).sort((a, b) => a.localeCompare(b));
   const cards = get('crate-cards');
-  const genre = get('crate-genre');
+  const tiles = get('crate-genres');
   const shuffle = get('crate-shuffle');
   const status = get('crate-status');
-  const listening = local.map(artist => ({ artist, links: musicLinks(artist) })).filter(item => item.links.length);
-  const listeningStatus = get('listening-status');
-  genre.append(...genres.map(name => new Option(name, name)));
   get('crate-controls').hidden = !local.length;
   usePhotoFallback(cards);
   let selection = [];
-  let featured = [];
+  let family = '';
+  const families = [{ id: '', label: 'All genres' }, ...genreFamilies.filter(entry =>
+    local.some(artist => matchesGenreFamily(artist, entry.id)))];
+
+  const buttons = families.map(({ id, label }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed', String(!id));
+    button.addEventListener('click', () => {
+      if (family === id) return;
+      family = id;
+      render(true);
+    });
+    tiles.append(button);
+    return button;
+  });
 
   function render(announce = false) {
-    const pool = genre.value ? local.filter(artist => artist.genres?.includes(genre.value)) : local;
-    const musicPool = genre.value ? listening.filter(({ artist }) => artist.genres?.includes(genre.value)) : listening;
+    const pool = family ? local.filter(artist => matchesGenreFamily(artist, family)) : local;
+    buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(families[index].id === family)));
     if (announce) selection = sample(pool, 3, selection);
     else {
       const pictured = pool.filter(artist => publicUrl(artist.profile_image_url));
@@ -78,24 +77,16 @@ export function startDiscovery(artists) {
       ? (announce ? 'In the crates: ' + selection.map(artist => artist.name).join(', ') : '')
       : 'No active local artist profiles are available.';
     const params = new URLSearchParams({ category: 'local' });
-    if (genre.value) params.set('genre', genre.value);
+    if (family) params.set('family', family);
     get('crate-browse').href = '/artists/?' + params;
-    const withMusic = new Map(musicPool.map(item => [item.artist.slug, item]));
-    const crateTracks = selection.map(artist => withMusic.get(artist.slug)).filter(Boolean);
-    const usedIds = new Set(crateTracks.map(item => item.artist.slug));
-    featured = [...crateTracks, ...sample(musicPool.filter(item => !usedIds.has(item.artist.slug)).map(item => item.artist),
-      3 - crateTracks.length, featured).map(artist => withMusic.get(artist.slug))].map(item => item.artist);
-    get('listening-list').innerHTML = featured.map(artist => listeningRow(artist, withMusic.get(artist.slug).links)).join('');
-    listeningStatus.hidden = Boolean(featured.length);
-    listeningStatus.textContent = genre.value ? 'No listening links are listed for this genre.' : 'No local listening links are listed yet.';
   }
 
-  genre.addEventListener('change', () => render(true));
   shuffle.addEventListener('click', () => render(true));
   render();
+  void renderMixtape(local);
 }
 
 export function discoveryUnavailable() {
   get('crate-status').textContent = 'The artist directory is temporarily unavailable.';
-  get('listening-status').textContent = 'Local listening links are temporarily unavailable.';
+  get('listening-status').textContent = 'The local mixtape is temporarily unavailable.';
 }

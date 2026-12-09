@@ -4,6 +4,7 @@ import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
 import { artistSearchKey, matchesSearch, nameSearchScore, searchWords } from './search.mjs';
+import { genreFamilies, matchesGenreFamily } from './crate-genres.mjs';
 
 const form = document.querySelector('#filters');
 const grid = document.querySelector('#artists');
@@ -20,9 +21,10 @@ let lastSearch = '';
 
 export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
   const words = searchWords(search);
+  const family = genre?.startsWith('family:') ? genre.slice('family:'.length) : '';
   const matches = rows.filter(artist =>
     (category === 'all' || (category === 'tavern' ? artist.part_of_the_tavern : artist.classification === category)) &&
-    (!genre || artist.genres.includes(genre)) &&
+    (!genre || (family ? matchesGenreFamily(artist, family) : artist.genres.includes(genre))) &&
     (!words.length || matchesSearch(artistSearchKey(artist, artistActivityLabel(artist)), words)) &&
     (!upcoming || (!artistActivityLabel(artist) && artist.next_show)));
   const comparators = {
@@ -89,10 +91,19 @@ async function load() {
   try {
     artists = (await readDirectory()).filter(artist => validSlug(artist.slug));
     const options = Array.from(new Set(artists.flatMap(artist => artist.genres))).sort(nameOrder.compare);
-    form.elements.genre.replaceChildren(new Option('All genres', ''), ...options.map(genre => new Option(genre)));
+    const broad = document.createElement('optgroup');
+    broad.label = 'Browse by genre';
+    broad.append(...genreFamilies.filter(family => artists.some(artist => matchesGenreFamily(artist, family.id)))
+      .map(family => new Option(family.label, 'family:' + family.id)));
+    const detailed = document.createElement('optgroup');
+    detailed.label = 'Specific genres';
+    detailed.append(...options.map(genre => new Option(genre)));
+    form.elements.genre.replaceChildren(new Option('All genres', ''), broad, detailed);
     const params = new URLSearchParams(location.search);
     const selectedGenre = params.get('genre');
+    const selectedFamily = 'family:' + params.get('family');
     if (options.includes(selectedGenre)) form.elements.genre.value = selectedGenre;
+    else if ([...broad.children].some(option => option.value === selectedFamily)) form.elements.genre.value = selectedFamily;
     if (params.get('category') === 'local') form.elements.category.value = 'local';
     form.hidden = false;
     render();
