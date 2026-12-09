@@ -4,6 +4,7 @@ import { genreFamilies, matchesGenreFamily } from './crate-genres.mjs';
 import { renderMixtape } from './local-mixtape.mjs';
 
 const get = id => document.getElementById(id);
+const crateSize = 6;
 const artistHref = artist => `/artists/${artist.slug}/`;
 
 function artistCard(artist) {
@@ -62,12 +63,12 @@ export function startDiscovery(artists) {
   function render(announce = false) {
     const pool = family ? local.filter(artist => matchesGenreFamily(artist, family)) : local;
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(families[index].id === family)));
-    if (announce) selection = sample(pool, 3, selection);
+    if (announce) selection = sample(pool, crateSize, selection);
     else {
       const pictured = pool.filter(artist => publicUrl(artist.profile_image_url));
-      selection = sample(pictured, 3);
-      if (selection.length < 3) {
-        selection.push(...sample(pool.filter(artist => !pictured.includes(artist)), 3 - selection.length));
+      selection = sample(pictured, crateSize);
+      if (selection.length < crateSize) {
+        selection.push(...sample(pool.filter(artist => !pictured.includes(artist)), crateSize - selection.length));
       }
     }
     shuffle.disabled = pool.length < 2;

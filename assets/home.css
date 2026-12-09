@@ -91,9 +91,9 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
   box-shadow: 0 .3rem .8rem #ffffff17;
   text-decoration: none;
 }
-.home-polaroid:nth-child(1) { --photo-rotation: -1.35deg; --tape-rotation: -9deg; }
-.home-polaroid:nth-child(2) { --photo-rotation: 1.05deg; --tape-rotation: 6deg; }
-.home-polaroid:nth-child(3) { --photo-rotation: -1.15deg; --tape-rotation: -6deg; }
+.home-polaroid:nth-child(3n + 1) { --photo-rotation: -1.35deg; --tape-rotation: -9deg; }
+.home-polaroid:nth-child(3n + 2) { --photo-rotation: 1.05deg; --tape-rotation: 6deg; }
+.home-polaroid:nth-child(3n) { --photo-rotation: -1.15deg; --tape-rotation: -6deg; }
 .home-polaroid:hover strong { text-decoration: underline; text-underline-offset: .16em; }
 .home-photo {
   grid-area: 1 / 1 / 2 / -1;
@@ -340,6 +340,7 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
   .mixtape-label strong { font-size: clamp(1rem, 4.5vw, 1.85rem); }
 }
 @media (max-width: 27rem) {
+  .home-polaroids { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scene .scene-section-nav { font-size: .75rem; gap: 0 .64rem; }
   .scene-section-nav .scene-contribute-link { margin-inline-start: 0; }
   .home-polaroid-label strong { font-size: .87rem; }
