@@ -317,19 +317,17 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
 .zine-gallery figcaption { color: var(--muted); font-size: .85rem; padding-block-start: .4rem; }
 @media (min-width: 60rem) {
   .zine-article:has(> .zine-lead) {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
-    column-gap: clamp(1.5rem, 4vw, 3rem);
-    align-items: start;
-    width: min(100%, 68rem);
+    display: flow-root;
+    width: min(100%, 58rem);
   }
-  .zine-article:has(> .zine-lead) > :not(.zine-lead, .zine-copy) { grid-column: 1 / -1; }
-  .zine-article:has(> .zine-lead) > .home-text-link { justify-self: start; }
   .zine-article:has(> .zine-lead) > header .zine-summary { max-width: 65ch; }
   .zine-article:has(> .zine-lead) > .zine-audio { width: min(100%, 46rem); }
-  .zine-article > .zine-lead { grid-column: 1; }
-  .zine-article:has(> .zine-lead) > .zine-copy { grid-column: 2; margin-block-start: 1.5rem; }
-  .zine-article:has(> .zine-lead) > .zine-copy > :first-child { margin-block-start: 0; }
+  .zine-article > .zine-lead {
+    float: left;
+    width: min(42%, 24rem);
+    margin: .85rem clamp(1.25rem, 3vw, 2rem) 1rem 0;
+  }
+  .zine-article > :is(.zine-gallery:not(.zine-lead), .zine-related) { clear: both; }
 }
 .zine-filters { display: flex; flex-wrap: wrap; gap: .65rem 1.15rem; }
 .zine-filters label { display: flex; align-items: center; gap: .5rem; min-width: 0; }

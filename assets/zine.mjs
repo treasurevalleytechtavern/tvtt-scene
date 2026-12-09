@@ -1,5 +1,5 @@
 import { escapeHtml, publicUrl } from './profile-template.mjs';
-import { articleAudioUrl, articleHref, articleTeaser, articleTypes, readArticle, readArticleImage, readArticles, relationshipTypes, topicKey } from './zine-data.mjs?v=article-audio';
+import { articleAudioUrl, articleHref, articleTeaser, articleTypes, readArticle, readArticleImage, readArticles, relationshipTypes, topicKey } from './zine-data.mjs?v=article-wrap';
 import { renderMarkdown } from './zine-markdown.mjs';
 
 const get = id => document.getElementById(id);

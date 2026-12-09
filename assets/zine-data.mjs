@@ -22,6 +22,7 @@ export const articleHref = article => '/zine/?' + new URLSearchParams({ article:
 
 async function feed(query) {
   const response = await fetch(`${projectUrl}/rest/v1/published_scene_articles?${new URLSearchParams(query)}`, {
+    cache: query.slug ? 'no-store' : 'default',
     headers: { apikey: publishableKey, Accept: 'application/json' },
     signal: AbortSignal.timeout(10000)
   });
