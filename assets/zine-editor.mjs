@@ -1,6 +1,6 @@
 import { projectUrl, publishableKey } from './config.mjs';
 import { escapeHtml, validSlug } from './profile-template.mjs';
-import { articleHref, articleTypes, readArticleImage } from './zine-data.mjs';
+import { articleAudioBucket, articleAudioUrl, articleHref, articleTypes, readArticleImage } from './zine-data.mjs?v=article-audio';
 import { renderMarkdown } from './zine-markdown.mjs';
 import { relationshipEditor } from './zine-relationships.mjs';
 
@@ -27,6 +27,7 @@ const client = window.supabase.createClient(projectUrl, publishableKey, {
 
 let current;
 let media = [];
+let narration;
 let dirty = false;
 let fixedSlug = false;
 const relationships = relationshipEditor(params => rpc('find_scene_zine_relationships', params), () => { dirty = true; });
@@ -95,6 +96,35 @@ function releasePreview(item) {
   if (item.url) URL.revokeObjectURL(item.url);
 }
 
+function showNarration(item) {
+  if (narration?.url) URL.revokeObjectURL(narration.url);
+  narration = item;
+  const panel = get('editor-audio-panel');
+  const player = get('editor-audio-preview');
+  const name = get('editor-audio-name');
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  player.hidden = true;
+  panel.hidden = !item;
+  if (!item) return;
+  name.textContent = item.file?.name ?? 'Audio attached';
+  if (item.url) {
+    player.src = item.url;
+    player.hidden = false;
+    return;
+  }
+  void client.auth.getSession().then(async ({ data: { session } }) => {
+    if (!session || narration !== item) return;
+    const url = await articleAudioUrl(item.path, session.access_token);
+    if (narration !== item) return;
+    player.src = url;
+    player.hidden = false;
+  }).catch(() => {
+    if (narration === item) name.textContent = 'Audio attached. Preview is unavailable.';
+  });
+}
+
 async function renderImages() {
   images.innerHTML = media.map((item, index) => `<li>
     <strong>Image ${index + 1}</strong>
@@ -136,6 +166,7 @@ function loadEditor(record) {
   fields.topic_tags.value = (draft.topic_tags ?? []).join(', ');
   fixedSlug = Boolean(current.version);
   media = (draft.images ?? []).map(item => ({ ...item }));
+  showNarration(draft.audio_path ? { path: draft.audio_path } : null);
   preview.hidden = true;
   previewToggle.setAttribute('aria-expanded', 'false');
   dirty = false;
@@ -220,7 +251,7 @@ get('editor-signout').addEventListener('click', async () => {
 
 form.addEventListener('input', event => {
   const input = event.target;
-  if (input === get('editor-upload') || input.closest('#editor-relationships')) return;
+  if (input === get('editor-upload') || input === get('editor-audio-upload') || input.closest('#editor-relationships')) return;
   dirty = true;
   if (input === fields.slug) fixedSlug = Boolean(input.value);
   if (input === fields.title && !fixedSlug) fields.slug.value = slugFrom(input.value);
@@ -257,6 +288,31 @@ images.addEventListener('click', event => {
   get('editor-upload').focus();
 });
 
+get('editor-audio-upload').addEventListener('change', event => {
+  const input = event.target;
+  const [file] = input.files;
+  input.value = '';
+  if (!file) return;
+  const extension = file.name.match(/\.(mp3|m4a)$/i)?.[1].toLowerCase();
+  const acceptedTypes = extension === 'mp3' ? ['audio/mpeg', 'audio/mp3'] : ['audio/mp4', 'audio/x-m4a', 'audio/m4a'];
+  if (!extension || !file.size || file.size > 52428800 || (file.type && !acceptedTypes.includes(file.type))) {
+    saveStatus.textContent = 'Choose an MP3 or M4A file up to 50 MB.';
+    return;
+  }
+  showNarration({
+    file, url: URL.createObjectURL(file), contentType: acceptedTypes[0],
+    path: `${current.id}/${crypto.randomUUID()}.${extension}`
+  });
+  dirty = true;
+  saveStatus.textContent = 'Save the article to upload this recording.';
+});
+
+get('editor-audio-remove').addEventListener('click', () => {
+  showNarration(null);
+  dirty = true;
+  get('editor-audio-upload').focus();
+});
+
 previewToggle.addEventListener('click', () => {
   preview.hidden = !preview.hidden;
   previewToggle.setAttribute('aria-expanded', String(!preview.hidden));
@@ -269,6 +325,7 @@ async function save(operation) {
   const draft = Object.fromEntries(['kind', 'title', 'summary', 'byline', 'body'].map(name => [name, fields[name].value.trim()]));
   draft.topic_tags = fields.topic_tags.value.split(',').map(tag => tag.trim()).filter(Boolean);
   draft.relationships = relationships.values();
+  draft.audio_path = narration?.path ?? null;
   if (!isUnpublishing && (!validSlug(slug) || !draft.title)) {
     saveStatus.textContent = 'Enter a title and a valid URL slug.';
     return;
@@ -291,6 +348,15 @@ async function save(operation) {
           await readArticleImage(item.path, session?.access_token).catch(() => { throw error; });
         }
         item.file = null;
+      }
+      if (narration?.file) {
+        const { error } = await client.storage.from(articleAudioBucket)
+          .upload(narration.path, narration.file, { cacheControl: '0', contentType: narration.contentType });
+        if (error) {
+          const { data: { session } } = await client.auth.getSession();
+          await articleAudioUrl(narration.path, session?.access_token).catch(() => { throw error; });
+        }
+        narration.file = null;
       }
     }
     const record = await rpc('save_scene_zine_article', {

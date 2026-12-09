@@ -303,6 +303,10 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
 .zine-article h1 { margin-block: .35rem; font-size: clamp(1.75rem, 4.8vw, 3rem); }
 .zine-article .zine-summary { font-size: 1.15rem; }
 .zine-article time { color: var(--muted); }
+.zine-article .zine-byline { margin-block-start: 1rem; }
+.zine-audio { margin-block: 1.25rem; }
+.zine-audio h2 { margin-block-end: .5rem; font-size: 1rem; letter-spacing: normal; }
+.zine-audio audio, .zine-editor-audio { display: block; width: 100%; }
 .zine-copy :is(p, ul, ol, blockquote, pre) { margin: .85rem 0 1.15rem; }
 .zine-copy :is(h2, h3, h4) { margin: 1.6rem 0 .65rem; }
 .zine-copy blockquote { border-inline-start: 2px solid var(--scene-control); padding-inline-start: 1rem; color: var(--muted); }

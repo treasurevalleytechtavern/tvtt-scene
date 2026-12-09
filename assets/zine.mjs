@@ -1,5 +1,5 @@
 import { escapeHtml, publicUrl } from './profile-template.mjs';
-import { articleHref, articleTeaser, articleTypes, readArticle, readArticleImage, readArticles, relationshipTypes, topicKey } from './zine-data.mjs';
+import { articleAudioUrl, articleHref, articleTeaser, articleTypes, readArticle, readArticleImage, readArticles, relationshipTypes, topicKey } from './zine-data.mjs?v=article-audio';
 import { renderMarkdown } from './zine-markdown.mjs';
 
 const get = id => document.getElementById(id);
@@ -38,7 +38,7 @@ function showArticle(article) {
       <div class="zine-tag">${escapeHtml(articleTypes[article.kind])}</div>
       <h1>${escapeHtml(article.title)}</h1>
       <p class="zine-summary">${escapeHtml(article.summary)}</p>
-      <p>${article.byline ? escapeHtml(article.byline) + ' · ' : ''}
+      <p class="zine-byline">${article.byline ? escapeHtml(article.byline) + ' · ' : ''}
         <time datetime="${escapeHtml(article.published_at)}">${date}</time></p>
       ${articleTags(article.topic_tags)}
     </header>
@@ -48,38 +48,76 @@ function showArticle(article) {
   document.title = article.title + ' | Scene Treasure Valley';
   document.querySelector('link[rel="canonical"]').href = new URL(articleHref(article), document.querySelector('link[rel="canonical"]').href);
 
-  if (!article.images?.length) return;
-  const gallery = document.createElement('div');
-  gallery.className = 'zine-gallery';
-  gallery.hidden = true;
-  detail.insertBefore(gallery, detail.querySelector('.zine-related'));
+  if (article.images?.length) void renderArticleImages(detail, article.images);
+  if (article.audio_path) void renderArticleAudio(detail, article.audio_path);
+}
 
-  for (const item of article.images) {
-    const figure = document.createElement('figure');
-    figure.hidden = true;
-    gallery.append(figure);
-    void readArticleImage(item.path).then(blob => {
-      const img = new Image();
-      const url = URL.createObjectURL(blob);
-      img.alt = item.alt;
-      img.decoding = 'async';
-      img.addEventListener('load', () => {
-        URL.revokeObjectURL(url);
-        figure.hidden = false;
-        gallery.hidden = false;
-      }, { once: true });
-      img.addEventListener('error', () => {
-        URL.revokeObjectURL(url);
-        figure.remove();
-      }, { once: true });
-      img.src = url;
-      figure.append(img);
-      if (item.credit) {
-        const caption = document.createElement('figcaption');
-        caption.textContent = item.credit;
-        figure.append(caption);
+async function renderArticleAudio(detail, path) {
+  const section = document.createElement('section');
+  section.className = 'zine-audio';
+  section.setAttribute('aria-labelledby', 'zine-listen-title');
+  section.innerHTML = `<h2 id="zine-listen-title">Listen to this article</h2>
+    <audio controls preload="none" aria-labelledby="zine-listen-title" hidden></audio>
+    <p role="status">Loading audio…</p>`;
+  detail.insertBefore(section, detail.querySelector('.zine-lead, .zine-copy'));
+  const player = section.querySelector('audio');
+  const message = section.querySelector('[role="status"]');
+  function unavailable() {
+    player.hidden = true;
+    message.textContent = 'Audio is temporarily unavailable.';
+    message.hidden = false;
+  }
+  player.addEventListener('error', unavailable);
+  try {
+    player.src = await articleAudioUrl(path);
+    player.hidden = false;
+    message.hidden = true;
+  } catch {
+    unavailable();
+  }
+}
+
+async function articleFigure(item) {
+  const url = URL.createObjectURL(await readArticleImage(item.path));
+  const img = new Image();
+  img.alt = item.alt;
+  img.decoding = 'async';
+  img.src = url;
+  try {
+    await img.decode();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const figure = document.createElement('figure');
+  figure.append(img);
+  if (item.credit) {
+    const caption = document.createElement('figcaption');
+    caption.textContent = item.credit;
+    figure.append(caption);
+  }
+  return figure;
+}
+
+async function renderArticleImages(detail, images) {
+  const figures = images.map(item => articleFigure(item).catch(() => null));
+  let lead;
+  let gallery;
+  for (const pending of figures) {
+    const figure = await pending;
+    if (!figure) continue;
+    if (!lead) {
+      lead = document.createElement('div');
+      lead.className = 'zine-gallery zine-lead';
+      lead.append(figure);
+      detail.insertBefore(lead, detail.querySelector('.zine-copy'));
+    } else {
+      if (!gallery) {
+        gallery = document.createElement('div');
+        gallery.className = 'zine-gallery';
+        detail.insertBefore(gallery, detail.querySelector('.zine-related'));
       }
-    }).catch(() => figure.remove());
+      gallery.append(figure);
+    }
   }
 }
 

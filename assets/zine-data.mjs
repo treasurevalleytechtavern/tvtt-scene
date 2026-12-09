@@ -14,6 +14,7 @@ export const articleTypes = Object.freeze({
 
 export const relationshipTypes = Object.freeze({ artist: 'Artist', venue: 'Venue', event: 'Event', genre: 'Genre' });
 export const topicKey = tag => tag.toLowerCase();
+export const articleAudioBucket = 'scene-zine-audio';
 
 const feedFields = 'slug,kind,title,summary,byline,published_at';
 const articleMetadata = ',topic_tags,relationships';
@@ -26,6 +27,9 @@ async function feed(query) {
   });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
+    if (error?.code === '42703' && query.select.endsWith(',audio_path')) {
+      return feed({ ...query, select: query.select.slice(0, -',audio_path'.length) });
+    }
     if (error?.code === '42501' && query.select.endsWith(',relationships') &&
         error.message?.includes('permission denied for function')) {
       return feed({ ...query, select: query.select.slice(0, -',relationships'.length) });
@@ -51,7 +55,7 @@ export async function readArticles() {
 
 export async function readArticle(slug) {
   if (!validSlug(slug)) return null;
-  const [article] = await feed({ select: feedFields + ',body,images' + articleMetadata, slug: 'eq.' + slug, limit: 1 });
+  const [article] = await feed({ select: feedFields + ',body,images' + articleMetadata + ',audio_path', slug: 'eq.' + slug, limit: 1 });
   return article ?? null;
 }
 
@@ -64,6 +68,25 @@ export async function readArticleImage(path, accessToken = publishableKey) {
   });
   if (!response.ok) throw new Error('Image unavailable.');
   return response.blob();
+}
+
+export async function articleAudioUrl(path, accessToken = publishableKey) {
+  if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp3|m4a)$/.test(path)) throw new Error('Invalid audio file.');
+  const object = articleAudioBucket + '/' + path;
+  const response = await fetch(`${projectUrl}/storage/v1/object/sign/${object}`, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { apikey: publishableKey, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expiresIn: 3600 }),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error('Audio is unavailable.');
+  const { signedURL } = await response.json();
+  const url = new URL(signedURL?.startsWith('/object/') ? '/storage/v1' + signedURL : signedURL, projectUrl);
+  if (url.origin !== projectUrl || url.pathname !== '/storage/v1/object/sign/' + object || !url.searchParams.get('token')) {
+    throw new Error('Audio is unavailable.');
+  }
+  return url.href;
 }
 
 export function articleTeaser(article, heading = 'h3') {
