@@ -1,12 +1,11 @@
-if (location.hash.startsWith('#show-')) location.replace('/shows/' + location.hash);
 import { readDirectory } from './api.mjs';
-import { readLocalShows, readShowExtras } from './home-data.mjs';
+import { readLocalShows, readShowExtras } from './home-data.mjs?v=homepage-load';
 import { readVenueListings, venueHref } from './venue-data.mjs';
 import { compareArtistNames } from './artist-sort-v1.mjs';
 import { artistActivityLabel, escapeHtml, validSlug } from './profile-template.mjs';
 import { showDate } from './presentation.mjs';
 import { homeShowSelection, localArtistSet, showLink, showMarkup } from './show-list.mjs';
-import { startDiscovery, discoveryUnavailable } from './discovery.mjs';
+import { startDiscovery, discoveryUnavailable } from './discovery.mjs?v=homepage-load';
 import { articleHref, articleTeaser, articleTypes, readArticles } from './zine-data.mjs';
 import { searchKey, artistSearchKey, matchesSearch, searchWords, showSearchKey, venueSearchKeys } from './search.mjs';
 
@@ -21,6 +20,8 @@ const dialogTitle = get('search-dialog-title');
 const dialogStatus = get('search-dialog-status');
 const dialogResults = get('search-dialog-results');
 const nextShows = get('home-shows');
+const homeShowCount = 6;
+let startVenueSearch;
 const sources = { Artist: 'loading', Venue: 'loading', Show: 'loading', Article: 'loading' };
 const index = { Artist: [], Venue: [], Show: [], Article: [] };
 
@@ -31,6 +32,7 @@ function renderSearch() {
   searchStatus.hidden = !active;
   results.hidden = true;
   if (!active) return;
+  if (kinds.includes('Venue')) startVenueSearch();
 
   const matches = kinds.flatMap(kind =>
     index[kind].filter(item => matchesSearch(item.key, words)));
@@ -101,12 +103,6 @@ async function loadShows(schedule, showExtras, artistDirectory) {
   try {
     const [events, { extras, failures }, artists] = await Promise.all([schedule, showExtras, artistDirectory.catch(() => [])]);
     const localIds = localArtistSet(artists);
-    nextShows.innerHTML = homeShowSelection(events, extras, localIds)
-      .map(event => showMarkup(event, extras, localIds)).join('');
-    nextShows.hidden = !events.length;
-    showsStatus.hidden = Boolean(events.length) && !failures.has('lineups');
-    showsStatus.textContent = events.length ? 'Some lineups are temporarily unavailable.' : 'No upcoming local shows are listed.';
-
     index.Show = events.map(event => {
       const date = showDate(event);
       return result('Show', event.event_name, showLink(event),
@@ -114,6 +110,18 @@ async function loadShows(schedule, showExtras, artistDirectory) {
         showSearchKey(event, extras.get(event.publication_id), date));
     });
     sources.Show = 'ready';
+    renderSearch();
+
+    const featured = homeShowSelection(events, extras, localIds, homeShowCount);
+    const { extras: media } = await readShowExtras(featured, { includeLineup: false });
+    for (const [id, metadata] of media) {
+      const { artwork, attachment, source, ticket } = metadata;
+      Object.assign(extras.get(id), { artwork, attachment, source, ticket });
+    }
+    nextShows.innerHTML = featured.map(event => showMarkup(event, extras, localIds)).join('');
+    nextShows.hidden = !featured.length;
+    showsStatus.hidden = Boolean(featured.length) && !failures.has('lineups');
+    showsStatus.textContent = featured.length ? 'Some lineups are temporarily unavailable.' : 'No upcoming local shows are listed.';
   } catch {
     sources.Show = 'error';
     showsStatus.textContent = 'Upcoming shows are temporarily unavailable.';
@@ -142,6 +150,12 @@ async function loadArticles() {
 if (location.hash.startsWith('#show-')) {
   location.replace('/shows/' + location.hash);
 } else {
+  const artistDirectory = readDirectory();
+  const schedule = readLocalShows();
+  const showExtras = schedule.then(events => readShowExtras(events, { includeMedia: false }));
+  let venueSearch;
+  startVenueSearch = () => { venueSearch ??= loadVenues(schedule, showExtras); };
+
   form.hidden = false;
   const initialType = new URLSearchParams(location.search).get('type');
   const kind = Object.keys(index).find(value => value.toLowerCase() === initialType?.toLowerCase());
@@ -165,11 +179,7 @@ if (location.hash.startsWith('#show-')) {
   dialogResults.addEventListener('click', event => {
     if (event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) searchDialog.close();
   });
-  const artistDirectory = readDirectory();
-  const schedule = readLocalShows();
-  const showExtras = schedule.then(readShowExtras);
   void loadArtists(artistDirectory);
   void loadShows(schedule, showExtras, artistDirectory);
-  void loadVenues(schedule, showExtras);
   void loadArticles();
 }

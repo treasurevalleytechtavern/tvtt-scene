@@ -124,11 +124,11 @@ function publishedAssetUrl(asset) {
   return asset.storage_bucket === 'public-media' ? publicMediaUrl(asset.storage_path) : '';
 }
 
-export async function readShowExtras(events, { includeMedia = true } = {}) {
+export async function readShowExtras(events, { includeMedia = true, includeLineup = true } = {}) {
   const ids = events.map(event => event.publication_id).filter(validSlug);
   const extras = new Map(ids.map(id => [id, { artists: [], artistIds: new Map(), genres: [], artwork: [], attachment: '', source: '', ticket: '' }]));
   const failures = new Set();
-  const feeds = [
+  const feeds = includeLineup ? [
     ['lineups', 'published_event_artists', { select: 'publication_id,artist_id,artist_name,billing_order', order: 'publication_id.asc,billing_order.asc.nullslast,artist_id.asc' },
       (record, row) => {
         if (!row.artist_name || record.artistIds.has(row.artist_name)) return;
@@ -137,7 +137,7 @@ export async function readShowExtras(events, { includeMedia = true } = {}) {
       }],
     ['genres', 'published_event_genres', { select: 'publication_id,genre_name', order: 'publication_id.asc,genre_id.asc' },
       (record, row) => { if (row.genre_name) record.genres.push(row.genre_name); }]
-  ];
+  ] : [];
   if (includeMedia) feeds.push(
     ['artwork', 'published_event_assets', { order: 'publication_id.asc,is_website_override.desc,is_primary.desc,display_order.asc.nullslast,asset_id.asc' },
       (record, row) => {

@@ -1,7 +1,7 @@
 import { artistActivityLabel, escapeHtml, publicUrl } from './profile-template.mjs';
 import { usePhotoFallback } from './presentation.mjs';
 import { genreFamilies, matchesGenreFamily } from './crate-genres.mjs';
-import { renderMixtape } from './local-mixtape.mjs';
+import { renderMixtape, weeklyEdition } from './local-mixtape.mjs?v=homepage-load';
 
 const get = id => document.getElementById(id);
 const crateSize = 6;
@@ -33,7 +33,21 @@ function sample(artists, count, previous = []) {
   return [...fresh, ...repeats].slice(0, count);
 }
 
+function weeklyCrate(artists, weekStart) {
+  const seed = String(weekStart) + ':';
+  return artists.map(artist => {
+    let rank = 2166136261;
+    for (const character of seed + artist.slug) {
+      rank = Math.imul(rank ^ character.charCodeAt(0), 16777619);
+    }
+    return { artist, rank: rank >>> 0, pictured: Boolean(publicUrl(artist.profile_image_url)) };
+  }).sort((a, b) => Number(b.pictured) - Number(a.pictured) || a.rank - b.rank ||
+    a.artist.slug.localeCompare(b.artist.slug))
+    .slice(0, crateSize).map(({ artist }) => artist);
+}
+
 export function startDiscovery(artists) {
+  const edition = weeklyEdition();
   const local = artists.filter(artist => artist.classification === 'local' && !artistActivityLabel(artist));
   const cards = get('crate-cards');
   const tiles = get('crate-genres');
@@ -64,13 +78,7 @@ export function startDiscovery(artists) {
     const pool = family ? local.filter(artist => matchesGenreFamily(artist, family)) : local;
     buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(families[index].id === family)));
     if (announce) selection = sample(pool, crateSize, selection);
-    else {
-      const pictured = pool.filter(artist => publicUrl(artist.profile_image_url));
-      selection = sample(pictured, crateSize);
-      if (selection.length < crateSize) {
-        selection.push(...sample(pool.filter(artist => !pictured.includes(artist)), crateSize - selection.length));
-      }
-    }
+    else selection = weeklyCrate(pool, edition.weekStart);
     shuffle.disabled = pool.length < 2;
     cards.innerHTML = selection.map(artistCard).join('');
     status.classList.toggle('sr-only', Boolean(selection.length));
@@ -84,7 +92,13 @@ export function startDiscovery(artists) {
 
   shuffle.addEventListener('click', () => render(true));
   render();
-  void renderMixtape(local);
+  const station = get('listening-title').closest('section');
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    void renderMixtape(local, edition);
+  }, { rootMargin: '200px 0px' });
+  observer.observe(station);
 }
 
 export function discoveryUnavailable() {

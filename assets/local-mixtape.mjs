@@ -22,7 +22,8 @@ export function weeklyEdition(now = new Date()) {
   const day = Date.UTC(+date.year, +date.month - 1, +date.day);
   const week = Math.floor((day - firstWeek) / weekLength);
   const index = ((week % editions.length) + editions.length) % editions.length;
-  return { slugs: editions[index], label: dateLabel.format(firstWeek + week * weekLength) };
+  const weekStart = firstWeek + week * weekLength;
+  return { slugs: editions[index], label: dateLabel.format(weekStart), weekStart };
 }
 
 export function spotifyTrackId(value) {
@@ -34,11 +35,10 @@ export function spotifyTrackId(value) {
     : '';
 }
 
-export async function renderMixtape(localArtists) {
+export async function renderMixtape(localArtists, edition) {
   const status = document.getElementById('listening-status');
   const frame = document.getElementById('mixtape-player');
   const picks = document.getElementById('listening-list');
-  const edition = weeklyEdition();
   const artists = new Map(localArtists.map(artist => [artist.slug, artist]));
   const tracks = (await Promise.all(edition.slugs.map(async slug => {
     const artist = artists.get(slug);
