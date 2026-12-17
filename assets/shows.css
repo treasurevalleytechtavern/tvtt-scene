@@ -1,0 +1,53 @@
+.show-touring { grid-column: 1 / -1; cursor: pointer; }
+#show-tools { display: grid; gap: .75rem; margin-bottom: .5rem; }
+.show-options, .month-nav, .show-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+}
+.show-options button { flex: 1 1 auto; }
+#show-tools button { padding-inline: .35rem; }
+#show-tools button[aria-pressed="true"] {
+  background: var(--home-paper);
+  color: var(--home-ink);
+  border-color: var(--home-paper);
+}
+.show-results { color: var(--muted); min-height: 2.75rem; }
+#show-reset { border-color: transparent; text-decoration: underline; }
+.month-nav { font: bold 1.15rem var(--scene-mono); }
+#show-calendar .month-nav button { min-width: 44px; font-size: 1.5rem; }
+.month-nav button:disabled { opacity: .4; cursor: default; }
+#show-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .2rem;
+  margin-top: .75rem;
+  text-align: center;
+  font: .9rem/1.4 var(--scene-mono);
+}
+#show-days > :is(span, button) {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: .35rem 0;
+  min-height: 3.4rem;
+  font: inherit;
+}
+#show-days > span { color: var(--soft); }
+#show-days > button { background: var(--scene-hover); font-weight: bold; }
+#show-days > button:hover { background: var(--scene-rule); }
+#show-days [aria-current] { text-decoration: underline; text-underline-offset: .15rem; }
+#show-days small {
+  background: var(--home-paper);
+  color: var(--home-ink);
+  min-width: 1.4rem;
+  border-radius: 1rem;
+  margin-top: .2rem;
+}
+#show-days [aria-pressed="true"] small { background: var(--home-ink); color: var(--home-paper); }
+@media (min-width: 60rem) {
+  #show-tools { grid-template-columns: 1fr auto; }
+  #show-range, #show-calendar, .show-results { grid-column: 1 / -1; }
+  #show-tools .show-options button { padding-inline: .9rem; }
+}

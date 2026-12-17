@@ -52,8 +52,12 @@ export function localArtistSet(artists) {
   return new Set(artists.filter(artist => artist.id && artist.classification === 'local').map(artist => artist.id));
 }
 
+export function hasLocalArtist(details, localIds) {
+  return [...(details?.artistIds.values() ?? [])].some(id => localIds.has(id));
+}
+
 export function homeShowSelection(events, extras, localIds, count = 3) {
-  const local = events.filter(event => [...(extras.get(event.publication_id)?.artistIds.values() ?? [])].some(id => localIds.has(id)));
+  const local = events.filter(event => hasLocalArtist(extras.get(event.publication_id), localIds));
   const featured = new Set(local.slice(0, count));
   for (const event of events) {
     if (featured.size >= count) break;
@@ -201,4 +205,11 @@ export function startWall(queue) {
     schedule();
   }).observe(wall);
   render();
+  return nextQueue => {
+    queue = nextQueue;
+    position = firstWallPosition(queue);
+    displayed = false;
+    wall.hidden = !queue.length;
+    render();
+  };
 }

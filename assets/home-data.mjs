@@ -29,7 +29,7 @@ function locationKey(value) {
   return String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 }
 
-function localNow(now) {
+export function localNow(now) {
   const parts = Object.fromEntries(boiseClock.formatToParts(now).map(({ type, value }) => [type, value]));
   return {
     date: [parts.year, parts.month, parts.day].join('-'),

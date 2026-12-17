@@ -15,7 +15,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="stylesheet" href="/assets/scene.css?v=faa54b2">
   <link rel="stylesheet" href="/assets/home.css">
-  <script type="module" src="/assets/shows.mjs"></script>
+  <link rel="stylesheet" href="/assets/shows.css">
+  <script type="module" src="/assets/shows.mjs?v=20261217"></script>
 </head>
 <body class="scene scene-home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +41,33 @@
     <div class="home-board shows-board">
       <section aria-labelledby="shows-title">
         <h1 id="shows-title">Upcoming Shows</h1>
-        <p class="home-kicker">Live music in the Treasure Valley.</p>
+        <p class="home-kicker">Shows featuring at least one local artist by default.</p>
+        <div id="show-tools" hidden>
+          <input type="search" id="show-search" aria-label="Search shows by genre, venue or band" placeholder="Search by genre, venue or band">
+          <div class="show-options" role="group" aria-label="Show view">
+            <button data-view="list" aria-pressed="true">List</button>
+            <button data-view="calendar" aria-pressed="false">Calendar</button>
+          </div>
+          <label class="check show-touring"><input id="include-touring" type="checkbox" autocomplete="off"> Include touring acts</label>
+          <div class="show-options" id="show-range" role="group" aria-label="Dates">
+            <button data-range="all" aria-pressed="true">All upcoming</button>
+            <button data-range="week" aria-pressed="false">This week</button>
+            <button data-range="month" aria-pressed="false">This month</button>
+          </div>
+          <div id="show-calendar" hidden>
+            <div class="month-nav">
+              <button id="month-prev" aria-label="Previous month">â€¹</button>
+              <strong id="month-title" aria-live="polite"></strong>
+              <button id="month-next" aria-label="Next month">â€º</button>
+            </div>
+            <div id="show-days"></div>
+            <small>Badges show the number of shows. Select a date to see its lineup, or select it again to see the whole month.</small>
+          </div>
+          <div class="show-results">
+            <span id="show-count" role="status"></span>
+            <button id="show-reset" hidden>Reset</button>
+          </div>
+        </div>
         <p id="shows-status" role="status">Checking for upcoming shows…</p>
         <noscript><p>Upcoming listings are available with JavaScript enabled.</p></noscript>
         <ol id="shows-list" class="home-show-list" hidden></ol>
