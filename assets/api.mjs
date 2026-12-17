@@ -1,4 +1,5 @@
 import { projectUrl, publishableKey } from './config.mjs';
+import { publishedArtistImage } from './artist-images.mjs';
 
 export function publicMediaUrl(storagePath) {
   const path = storagePath?.split('/');
@@ -8,7 +9,7 @@ export function publicMediaUrl(storagePath) {
 
 function resolveProfileImage(artist) {
   const url = publicMediaUrl(artist?.profile_image_path);
-  return url ? { ...artist, profile_image_url: url } : artist;
+  return url ? { ...artist, profile_image_url: url } : publishedArtistImage(artist);
 }
 
 export async function readDirectory(targetArtist = null) {

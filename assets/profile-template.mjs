@@ -61,8 +61,9 @@ export function designation(artist) {
 export function photo(artist, { eager = false } = {}) {
   const url = publicUrl(artist.profile_image_url);
   const alt = artist.profile_image_alt_text?.trim() || artist.name;
+  const title = artist.profile_image_title ? ` title="${escapeHtml(artist.profile_image_title)}"` : '';
   return `<div class="artist-photo"><div class="photo-fallback">${url ? '' : '<span>Photo unavailable</span>'}</div>${url ?
-    `<img class="artist-image" src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">` : ''}</div>`;
+    `<img class="artist-image"${title} src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">` : ''}</div>`;
 }
 
 export const artistActivityLabel = artist => {
