@@ -147,6 +147,7 @@ html:has(.home-search-dialog[open]) { overflow: hidden; }
 .home-show > summary:hover > span > strong, .home-show[open] > summary > span > strong { text-decoration: underline; text-underline-offset: .18em; }
 .home-show time { display: grid; gap: .05rem; place-items: center; padding: .27rem; background: var(--home-paper); color: var(--home-ink); font: 700 1.25rem/1 var(--scene-mono); }
 .home-show time span { font-size: .75rem; text-transform: uppercase; }
+.home-show-range { display: block; font-weight: 600; }
 .home-show-meta { display: block; color: var(--muted); font-size: .875rem; }
 .home-show-copy { padding: .45rem 0 .5rem 3.8rem; }
 .home-show-copy p { white-space: pre-line; }

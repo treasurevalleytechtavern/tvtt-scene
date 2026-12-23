@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { isTreefort, treefortBadges, scheduleText } from '../assets/treefort.mjs';
 import { showMarkup } from '../assets/show-list.mjs';
 import { showCard } from '../assets/show-card.mjs';
-import { readTreefortAppearances } from '../assets/home-data.mjs';
+import { showDate, occursOn } from '../assets/presentation.mjs';
+import { readLocalShows, addShowRanges, readTreefortAppearances } from '../assets/home-data.mjs';
 
 const festival = { event_name: 'Treefort Music Fest 2027', event_type: 'festival', event_date: '2027-03-31',
   publication_id: 'pub', event_id: 'fest', status: 'active', doors_time: '12:00', show_time: '13:00' };
@@ -52,4 +53,32 @@ test('directory finds festival artists even with another show first', async t =>
   });
   const appearances = await readTreefortAppearances();
   assert.match(treefortBadges(artist, appearances.get('local')), /Playing at Treefort 2099/);
+});
+
+test('multi-day dates are visible on listing and artist cards, including across months', () => {
+  const event = { ...festival, end_date: '2027-04-04', name: festival.event_name };
+  const label = showDate(event);
+  assert.match(label, /Mar 31.*Apr 4, 2027/);
+  const markup = showMarkup(event, new Map(), new Set());
+  assert.ok(markup.includes('>' + label + '<'));
+  const badge = markup.match(/<time[^>]*>(.*?)<\/time>/)[1];
+  assert.equal(badge.replace(/<[^>]+>/g, ''), 'Mar31toApr04');
+  assert.ok(showCard(event).includes('>' + label + '<'));
+  for (const end_date of [null, festival.event_date, '2027-03-30']) {
+    assert.equal(showDate({ ...festival, end_date }), 'Mar 31, 2027');
+  }
+  for (const day of ['2027-03-31', '2027-04-01', '2027-04-04']) assert.ok(occursOn(event, day));
+  assert.ok(!occursOn(event, '2027-04-05'));
+});
+
+test('an ongoing festival stays listed through its final day and enriches artist dates', async t => {
+  const event = { ...festival, end_date: '2027-04-04' };
+  t.mock.method(globalThis, 'fetch', async () => Response.json([event]));
+  assert.deepEqual(await readLocalShows(new Date('2027-04-04T22:00Z')), [event]);
+  assert.deepEqual(await readLocalShows(new Date('2027-04-05T12:00Z')), []);
+  const next = { name: festival.event_name, event_date: event.event_date };
+  const other = { ...next, name: 'Another show' };
+  await addShowRanges([next, other]);
+  assert.equal(next.end_date, event.end_date);
+  assert.equal(other.end_date, undefined);
 });

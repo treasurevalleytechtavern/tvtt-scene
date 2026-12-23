@@ -6,7 +6,7 @@ import { readPublishedVenues, readShowExtras, readVenueShows } from './home-data
 import { venueSources } from './listing-sources.mjs';
 import { escapeHtml, publicUrl } from './profile-template.mjs';
 import { localTime, showTicketMarkup } from './show-card.mjs';
-import { showDate } from './presentation.mjs';
+import { endDate, showDate } from './presentation.mjs';
 import { readVenueDirectory } from './venue-data.mjs';
 
 const main = document.getElementById('main');
@@ -113,6 +113,7 @@ function venueShowCard(event) {
     </time>
     <div class="venue-show-copy">
       <h3>${escapeHtml(event.name)}</h3>
+      ${endDate(event) !== event.event_date ? `<p aria-hidden="true">${showDate(event)}</p>` : ""}
       ${lineup ? `<p>${escapeHtml(lineup)}</p>` : ''}
       ${details ? `<p>${escapeHtml(details)}</p>` : ''}
       ${flyer ? `<a href="${escapeHtml(flyer)}">View flyer<span class="sr-only"> for ${escapeHtml(event.name)}</span></a>` : ''}

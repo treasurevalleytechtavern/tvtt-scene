@@ -1,7 +1,7 @@
 import { isTreefort, scheduleText, localFestivalDetails } from './treefort.mjs';
 import { communityHref } from './community-links.mjs';
 import { escapeHtml } from './profile-template.mjs';
-import { showDate } from './presentation.mjs';
+import { endDate, showDate } from './presentation.mjs';
 import { localTime, showTicketDetails, showTicketMarkup } from './show-card.mjs';
 
 const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
@@ -21,6 +21,11 @@ export function showMarkup(event, extras, localArtistIds) {
   const festival = isTreefort(event);
   const { artists = [], artistIds, ticket = '', source = '', attachment = '' } = localFestivalDetails(event, extras.get(event.publication_id), localArtistIds) ?? {};
   const date = new Date(event.event_date + 'T12:00:00Z');
+  const end = endDate(event);
+  const multiDay = end !== event.event_date;
+  const badge = multiDay
+    ? `<span>${shortMonth.format(date)}</span>${event.event_date.slice(-2)}<span>to</span><span>${shortMonth.format(new Date(end + 'T12:00:00Z'))}</span>${end.slice(-2)}`
+    : `<span>${shortDay.format(date)}</span>${event.event_date.slice(-2)}<span>${shortMonth.format(date)}</span>`;
   const { artwork = [], genres = [] } = extras.get(event.publication_id) ?? {};
   const meta = [festival && scheduleText, event.venue_name, artists.join(', '), genres.join(', ')].filter(Boolean).join(' · ');
   const lineup = artists.map(name => {
@@ -34,8 +39,8 @@ export function showMarkup(event, extras, localArtistIds) {
   const tickets = showTicketMarkup({ ...event, name: event.event_name, ticket_url: ticket, info_url: source || attachment });
   return `<li><details class="home-show" id="show-${event.event_id}">
     <summary aria-label="${escapeHtml([showDate(event), event.event_name, meta].filter(Boolean).join(' · '))}">
-      <time datetime="${event.event_date}" aria-hidden="true"><span>${shortDay.format(date)}</span>${event.event_date.slice(-2)}<span>${shortMonth.format(date)}</span></time>
-      <span><strong>${escapeHtml(event.event_name)}</strong>${festival ? `<span class="home-show-meta">${scheduleText}</span>` : ""}${metaMarkup ? `<span class="home-show-meta">${metaMarkup}</span>` : ''}</span>
+      <time datetime="${event.event_date}" aria-hidden="true">${badge}</time>
+      <span><strong>${escapeHtml(event.event_name)}</strong>${multiDay ? `<span class="home-show-range">${showDate(event)}</span>` : ""}${festival ? `<span class="home-show-meta">${scheduleText}</span>` : ""}${metaMarkup ? `<span class="home-show-meta">${metaMarkup}</span>` : ''}</span>
     </summary>
     <div class="home-show-copy">
       ${!festival && times ? `<p>${escapeHtml(times)} MT</p>` : ''}

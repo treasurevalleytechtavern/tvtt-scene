@@ -10,11 +10,15 @@ export function isTreefort(event) {
     || (event?.event_type === 'festival' && /^treefort(?:\s+20\d\d)?$/i.test(title));
 }
 
-export function treefortBadges(artist, events = []) {
-  if (artist.classification !== 'local') return '';
+export function treefortYears(artist, events = []) {
+  if (artist.classification !== 'local') return [];
   const years = new Set([...events, artist.next_show].filter(event => isTreefort(event)
     && (!event.status || event.status === 'active')).map(event => event.event_date?.slice(0, 4)));
-  return [...years].filter(year => /^20\d\d$/.test(year)).sort().map(year =>
+  return [...years].filter(year => /^20\d\d$/.test(year)).sort();
+}
+
+export function treefortBadges(artist, events) {
+  return treefortYears(artist, events).map(year =>
     `<a class="treefort-badge" href="${schedule}" title="${scheduleText}">Playing at Treefort ${year}</a>`).join('');
 }
 

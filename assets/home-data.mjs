@@ -1,4 +1,5 @@
 import { projectUrl, publishableKey } from './config.mjs';
+import { endDate } from './presentation.mjs';
 import { isTreefort } from './treefort.mjs';
 import { publicMediaUrl } from './api.mjs';
 import { publicUrl, validSlug } from './profile-template.mjs';
@@ -19,7 +20,7 @@ const serviceArea = {
 const regionKeys = new Map([['id', 'id'], ['idaho', 'id'], ['or', 'or'], ['oregon', 'or']]);
 const musicTypes = new Set(['concert', 'festival', 'karaoke', 'dj_night', 'open_mic', 'dance_night', 'release_party']);
 const eventFields = [
-  'event_id', 'publication_id', 'website_slug', 'event_name', 'event_slug', 'event_type', 'status', 'event_date',
+  'event_id', 'publication_id', 'website_slug', 'event_name', 'event_slug', 'event_type', 'status', 'event_date', 'end_date', 'end_time',
   'doors_time', 'show_time',
   'venue_id', 'venue_name', 'venue_slug', 'venue_city', 'venue_region', 'venue_country', 'short_description', 'description',
   'admission_type', 'age_restriction', 'ticket_status',
@@ -53,7 +54,8 @@ function startTime(event) {
 function eligible(event, today) {
   return validSlug(event.event_id) && event.status === 'active' && musicTypes.has(event.event_type) &&
     (isTreefort(event) || inTreasureValley(event.venue_city, event.venue_region, event.venue_country)) && /^\d{4}-\d{2}-\d{2}$/.test(event.event_date) &&
-    (event.event_date > today.date ||
+    (endDate(event) > today.date ||
+      (endDate(event) === today.date && event.event_date < today.date && (!event.end_time || event.end_time >= today.time)) ||
       (event.event_date === today.date && (!startTime(event) || startTime(event) >= today.time)));
 }
 
@@ -76,6 +78,23 @@ async function readPublished(view, filters, { websiteScoped = true } = {}) {
   }
 }
 
+// Artist listings omit end dates and event IDs. Look up their ranges in one request.
+export async function addShowRanges(shows) {
+  const missing = shows.filter(show => show && !show.end_date);
+  if (!missing.length) return;
+  const dates = missing.map(show => show.event_date).sort();
+  const rows = await readPublished('published_events', {
+    select: 'event_date,end_date,event_name,venue_name',
+    and: '(event_date.gte.' + dates[0] + ',event_date.lte.' + dates.at(-1) + ')',
+    end_date: 'not.is.null', order: 'publication_id.asc'
+  }, { websiteScoped: false });
+  for (const show of missing) {
+    const match = rows.find(row => row.event_date === show.event_date && row.event_name === show.name &&
+      (row.venue_name || '') === (show.venue_name || ''));
+    if (match) show.end_date = match.end_date;
+  }
+}
+
 export function readPublishedVenues() {
   return readPublished('published_venues', {
     select: 'venue_id,name,slug,address_line_1,address_line_2,city,region,postal_code,country,short_description,website_url,profile_image_url',
@@ -87,7 +106,7 @@ async function readShows(now, filters = {}, options) {
   const today = localNow(now);
   const rows = await readPublished('published_events', {
     select: eventFields, status: 'eq.active', event_type: 'in.(' + [...musicTypes].join(',') + ')',
-    event_date: 'gte.' + today.date, order: 'event_date.asc,publication_id.asc', ...filters
+    and: '(or(event_date.gte.' + today.date + ',end_date.gte.' + today.date + '))', order: 'event_date.asc,publication_id.asc', ...filters
   }, options);
   const byEvent = new Map();
   for (const row of rows) {

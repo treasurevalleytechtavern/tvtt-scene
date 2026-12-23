@@ -3,7 +3,7 @@ import { readDirectory } from './api.mjs';
 import { localNow, readLocalShows, readShowExtras } from './home-data.mjs';
 import { hasLocalArtist, localArtistSet, openShowFromLink, showMarkup, showWallQueue, startWall } from './show-list.mjs';
 import { matchesSearch, searchWords, showSearchKey } from './search.mjs';
-import { showDate } from './presentation.mjs';
+import { endDate, occursOn, showDate } from './presentation.mjs';
 
 const get = id => document.getElementById(id);
 const status = get('shows-status');
@@ -17,8 +17,6 @@ const isoDate = date => date.toISOString().slice(0, 10);
 const showCount = n => n === 1 ? '1 show' : n + ' shows';
 
 function drawCalendar(month, events, today, selected) {
-  const counts = new Map();
-  for (const { event_date } of events) counts.set(event_date, (counts.get(event_date) || 0) + 1);
   const date = new Date(month + '-01T00:00Z');
   const title = monthFormat.format(date);
   get('month-title').textContent = title;
@@ -27,7 +25,7 @@ function drawCalendar(month, events, today, selected) {
   for (let i = 0; i < date.getUTCDay(); i++) cells.push('<span></span>');
   while (isoDate(date).startsWith(month)) {
     const key = isoDate(date);
-    const n = counts.get(key);
+    const n = key < today ? 0 : events.filter(event => occursOn(event, key)).length;
     const day = date.getUTCDate();
     const current = key === today ? 'aria-current="date"' : '';
     cells.push(n ? `<button data-day="${key}" ${current} aria-pressed="${selected === key}"
@@ -71,11 +69,11 @@ function setupShows(events, extras, artists, today) {
     const visible = new Set();
     for (const { event, item, key, hasLocal } of rows) {
       const date = event.event_date;
-      const inRange = calendar ? date.startsWith(month) :
-        range === 'all' || (range === 'week' ? date <= weekEnd : date.startsWith(currentMonth));
+      const inRange = calendar ? date.slice(0, 7) <= month && endDate(event).slice(0, 7) >= month :
+        range === 'all' || (range === 'week' ? date <= weekEnd : date.slice(0, 7) <= currentMonth);
       const matchesRange = (touring.checked || hasLocal) && inRange && matchesSearch(key, words);
       if (matchesRange) matches.push(event);
-      item.hidden = !matchesRange || (calendar && !!selected && date !== selected);
+      item.hidden = !matchesRange || (calendar && !!selected && !occursOn(event, selected));
       if (!item.hidden) visible.add(event);
     }
     if (calendar) drawCalendar(month, matches, today, selected);

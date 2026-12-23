@@ -1,3 +1,4 @@
+import { addShowRanges } from './home-data.mjs';
 import { isTreefort, treefortBadges } from './treefort.mjs';
 import { mountProfileCommunity } from './community-links.mjs';
 import { readDirectory } from './api.mjs';
@@ -58,6 +59,7 @@ try {
     }
     const visible = event => artist.classification === 'local' || !isTreefort(event);
     profile.querySelector('.profile-heading h1')?.insertAdjacentHTML('afterend', treefortBadges(artist, artist.upcoming));
+    await addShowRanges([...artist.upcoming, ...artist.past]).catch(() => {});
     const listings = showListings(artist.upcoming.filter(visible), artist.past.filter(visible));
     if (listings) shows.innerHTML = listings;
     else shows.remove();

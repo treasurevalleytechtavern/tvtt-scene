@@ -1,6 +1,6 @@
 import { readDirectory } from './api.mjs';
-import { readTreefortAppearances } from './home-data.mjs';
-import { isTreefort, treefortBadges } from './treefort.mjs';
+import { addShowRanges, readTreefortAppearances } from './home-data.mjs';
+import { isTreefort, treefortBadges, treefortYears } from './treefort.mjs';
 import { artistActivityLabel, artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
@@ -22,13 +22,14 @@ let artists = [];
 let festivalShows = new Map();
 let lastSearch = '';
 
-export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
+export function matchingArtists(rows, { category, search, genre, upcoming, treefort, sort }) {
   const words = searchWords(search);
   const family = genre?.startsWith('family:') ? genre.slice('family:'.length) : '';
   const matches = rows.filter(artist =>
     (category === 'all' || (category === 'tavern' ? artist.part_of_the_tavern : artist.classification === category)) &&
     (!genre || (family ? matchesGenreFamily(artist, family) : artist.genres.includes(genre))) &&
     (!words.length || matchesSearch(artistSearchKey(artist, artistActivityLabel(artist)), words)) &&
+    (!treefort || treefortYears(artist, festivalShows.get(artist.id)).length) &&
     (!upcoming || (!artistActivityLabel(artist) && artist.next_show)));
   const comparators = {
     recommended: (a, b) =>
@@ -62,7 +63,7 @@ function render() {
   const controls = form.elements;
   const matches = matchingArtists(artists, {
     category: controls.category.value, search: controls.search.value, genre: controls.genre.value,
-    upcoming: controls.upcoming.checked, sort: controls.sort.value,
+    upcoming: controls.upcoming.checked, treefort: controls.treefort.checked, sort: controls.sort.value,
   });
   const active = matches.filter(artist => !artistActivityLabel(artist));
   const inactive = matches.filter(artist => artistActivityLabel(artist));
@@ -96,6 +97,7 @@ async function load() {
     const appearances = readTreefortAppearances().catch(() => new Map());
     artists = (await readDirectory()).filter(artist => validSlug(artist.slug)).map(artist =>
       artist.classification !== 'local' && isTreefort(artist.next_show) ? { ...artist, next_show: null } : artist);
+    const ranges = addShowRanges(artists.map(artist => artist.next_show)).catch(() => {});
     const options = Array.from(new Set(artists.flatMap(artist => artist.genres))).sort(nameOrder.compare);
     const broad = document.createElement('optgroup');
     broad.label = 'Browse by genre';
@@ -113,8 +115,9 @@ async function load() {
     if (params.get('category') === 'local') form.elements.category.value = 'local';
     form.hidden = false;
     render();
-    festivalShows = await appearances;
-    if (festivalShows.size) render();
+    [festivalShows] = await Promise.all([appearances, ranges]);
+    form.elements.treefort.disabled = false;
+    render();
   } catch {
     status.textContent = 'The Artist Directory is temporarily unavailable.';
     retry.hidden = false;
