@@ -1,3 +1,4 @@
+import { localFestivalDetails } from './treefort.mjs';
 import { readDirectory } from './api.mjs';
 import { localNow, readLocalShows, readShowExtras } from './home-data.mjs';
 import { hasLocalArtist, localArtistSet, openShowFromLink, showMarkup, showWallQueue, startWall } from './show-list.mjs';
@@ -41,7 +42,7 @@ function setupShows(events, extras, artists, today) {
   const local = localArtistSet(artists);
   list.innerHTML = events.map(event => showMarkup(event, extras, local)).join('');
   const rows = events.map((event, i) => {
-    const details = extras.get(event.publication_id);
+    const details = localFestivalDetails(event, extras.get(event.publication_id), local);
     return {
       event, item: list.children[i], key: showSearchKey(event, details, showDate(event)),
       hasLocal: hasLocalArtist(details, local)

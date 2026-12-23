@@ -1,3 +1,6 @@
+import { isTreefort, localFestivalDetails } from './treefort.mjs';
+import { readDirectory } from './api.mjs';
+import { localArtistSet } from './show-list.mjs';
 import { mountProfileCommunity } from './community-links.mjs';
 import { readPublishedVenues, readShowExtras, readVenueShows } from './home-data.mjs';
 import { venueSources } from './listing-sources.mjs';
@@ -75,12 +78,15 @@ async function upcomingAtVenue(confirmed) {
   try {
     events = await readVenueShows(venueId);
   } catch (error) {
-    if (confirmed.length) return confirmed;
+    if (confirmed.length) return confirmed.map(event => isTreefort(event) ? { ...event, artists: [] } : event);
     throw error;
   }
-  const { extras } = await readShowExtras(events);
+  const [{ extras }, artists] = await Promise.all([
+    readShowExtras(events), events.some(isTreefort) ? readDirectory().catch(() => []) : []
+  ]);
+  const local = localArtistSet(artists);
   return events.map(event => {
-    const { artists, artwork, source, attachment, ticket } = extras.get(event.publication_id) ?? {};
+    const { artists, artwork, source, attachment, ticket } = localFestivalDetails(event, extras.get(event.publication_id), local) ?? {};
     const registered = confirmed.find(show => show.event_date === event.event_date && show.name === event.event_name);
     return { ...event, name: event.event_name, info_url: source || registered?.info_url || attachment, ticket_url: ticket || registered?.ticket_url,
       artists, flyer_url: artwork?.find(image => image.type === 'flyer')?.url };
@@ -93,8 +99,8 @@ function venueShowCard(event) {
   const lineup = event.artists?.join(' · ');
   const age = event.age_restriction?.replaceAll('_', ' ');
   const details = [
-    event.doors_time && `Doors ${localTime(event.doors_time)}`,
-    event.show_time && `Show ${localTime(event.show_time)}`,
+    !isTreefort(event) && event.doors_time && `Doors ${localTime(event.doors_time)}`,
+    !isTreefort(event) && event.show_time && `Show ${localTime(event.show_time)}`,
     age && (/^all ages$/i.test(age) ? 'All ages' : age)
   ].filter(Boolean).join(' · ');
   const flyer = publicUrl(event.flyer_url);

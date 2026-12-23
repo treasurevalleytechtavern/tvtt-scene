@@ -1,3 +1,4 @@
+import { isTreefort, scheduleText, localFestivalDetails } from './treefort.mjs';
 import { readDirectory } from './api.mjs';
 import { readLocalShows, readShowExtras } from './home-data.mjs?v=homepage-load';
 import { readVenueListings, venueHref } from './venue-data.mjs';
@@ -106,8 +107,8 @@ async function loadShows(schedule, showExtras, artistDirectory) {
     index.Show = events.map(event => {
       const date = showDate(event);
       return result('Show', event.event_name, showLink(event),
-        [date, event.venue_name].filter(Boolean).join(' · '),
-        showSearchKey(event, extras.get(event.publication_id), date));
+        [date, event.venue_name, isTreefort(event) && scheduleText].filter(Boolean).join(' · '),
+        showSearchKey(event, localFestivalDetails(event, extras.get(event.publication_id), localIds), date));
     });
     sources.Show = 'ready';
     renderSearch();

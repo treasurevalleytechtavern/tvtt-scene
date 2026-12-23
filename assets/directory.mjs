@@ -1,4 +1,6 @@
 import { readDirectory } from './api.mjs';
+import { readTreefortAppearances } from './home-data.mjs';
+import { isTreefort, treefortBadges } from './treefort.mjs';
 import { artistActivityLabel, artistLinkMarkup, artistMeta, designation, escapeHtml, genres, photo, validSlug } from './profile-template.mjs';
 import { showDate, usePhotoFallback } from './presentation.mjs';
 import { showTicketMarkup } from './show-card.mjs';
@@ -17,6 +19,7 @@ const nameOrder = new Intl.Collator('en-US', { sensitivity: 'base', numeric: tru
 const compareName = (a, b) => compareArtistNames(a.name, b.name);
 const classificationOrder = { local: 1, touring: 2, unclassified: 3 };
 let artists = [];
+let festivalShows = new Map();
 let lastSearch = '';
 
 export function matchingArtists(rows, { category, search, genre, upcoming, sort }) {
@@ -47,6 +50,7 @@ function card(artist, next) {
     <a class="photo-link" href="./${artist.slug}/" aria-label="Artist profile for ${escapeHtml(artist.name)}">${photo(artist)}</a>
     <div class="card-body">
       <h2><a href="./${artist.slug}/">${escapeHtml(artist.name)}</a></h2>
+      ${treefortBadges(artist, festivalShows.get(artist.id))}
       ${artistMeta(artist)}${designation(artist)}${genres(artist)}${artistLinkMarkup(artist)}
       ${next ? `<div class="next-show"><strong>Next show</strong>
         <span><time datetime="${escapeHtml(next.event_date)}">${showDate(next)}</time>${next.venue_name ? ' · ' + escapeHtml(next.venue_name) : ''}</span>
@@ -89,7 +93,9 @@ async function load() {
   retry.hidden = true;
   status.textContent = 'Loading artists…';
   try {
-    artists = (await readDirectory()).filter(artist => validSlug(artist.slug));
+    const appearances = readTreefortAppearances().catch(() => new Map());
+    artists = (await readDirectory()).filter(artist => validSlug(artist.slug)).map(artist =>
+      artist.classification !== 'local' && isTreefort(artist.next_show) ? { ...artist, next_show: null } : artist);
     const options = Array.from(new Set(artists.flatMap(artist => artist.genres))).sort(nameOrder.compare);
     const broad = document.createElement('optgroup');
     broad.label = 'Browse by genre';
@@ -107,6 +113,8 @@ async function load() {
     if (params.get('category') === 'local') form.elements.category.value = 'local';
     form.hidden = false;
     render();
+    festivalShows = await appearances;
+    if (festivalShows.size) render();
   } catch {
     status.textContent = 'The Artist Directory is temporarily unavailable.';
     retry.hidden = false;

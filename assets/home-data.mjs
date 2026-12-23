@@ -1,4 +1,5 @@
 import { projectUrl, publishableKey } from './config.mjs';
+import { isTreefort } from './treefort.mjs';
 import { publicMediaUrl } from './api.mjs';
 import { publicUrl, validSlug } from './profile-template.mjs';
 import { showSources, venueSources } from './listing-sources.mjs';
@@ -51,7 +52,7 @@ function startTime(event) {
 
 function eligible(event, today) {
   return validSlug(event.event_id) && event.status === 'active' && musicTypes.has(event.event_type) &&
-    inTreasureValley(event.venue_city, event.venue_region, event.venue_country) && /^\d{4}-\d{2}-\d{2}$/.test(event.event_date) &&
+    (isTreefort(event) || inTreasureValley(event.venue_city, event.venue_region, event.venue_country)) && /^\d{4}-\d{2}-\d{2}$/.test(event.event_date) &&
     (event.event_date > today.date ||
       (event.event_date === today.date && (!startTime(event) || startTime(event) >= today.time)));
 }
@@ -100,14 +101,29 @@ async function readShows(now, filters = {}, options) {
     a.event_name.localeCompare(b.event_name) || a.event_id.localeCompare(b.event_id));
 }
 
-export function readLocalShows(now = new Date()) {
+export function readLocalShows(now = new Date(), filters = {}) {
   const publicationScopes = [`website_slug.eq.${websiteSlug}`];
   for (const [venueId, source] of venueSources) {
     if (source.websiteSlug) {
       publicationScopes.push(`and(venue_id.eq.${venueId},website_slug.eq.${source.websiteSlug})`);
     }
   }
-  return readShows(now, { or: `(${publicationScopes.join(',')})` }, { websiteScoped: false });
+  return readShows(now, { ...filters, or: `(${publicationScopes.join(',')})` }, { websiteScoped: false });
+}
+
+// The directory only includes the next show. Fetch festival appearances in bulk.
+export async function readTreefortAppearances() {
+  const events = (await readLocalShows(new Date(), { event_name: 'ilike.*treefort*' })).filter(isTreefort);
+  const byArtist = new Map();
+  if (!events.length) return byArtist;
+  const { extras } = await readShowExtras(events, { includeMedia: false });
+  for (const event of events) {
+    for (const id of extras.get(event.publication_id)?.artistIds.values() ?? []) {
+      if (!byArtist.has(id)) byArtist.set(id, []);
+      byArtist.get(id).push(event);
+    }
+  }
+  return byArtist;
 }
 
 export function readVenueShows(venueId, now = new Date()) {

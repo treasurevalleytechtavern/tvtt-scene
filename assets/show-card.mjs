@@ -1,3 +1,4 @@
+import { isTreefort, scheduleLink } from './treefort.mjs';
 import { escapeHtml, publicUrl } from './profile-template.mjs';
 import { showDate } from './presentation.mjs';
 
@@ -43,7 +44,7 @@ export function showTicketMarkup(event, { past = false, includeInfo = true } = {
   const ticketUrl = publicUrl(event.ticket_url);
   const info = includeInfo ? [event.info_url, event.show_url].map(publicUrl).find(url => url && url !== ticketUrl) : '';
   return {
-    status: labels.length ? `<ul class="show-ticket-status">${labels.map(label => `<li>${label}</li>`).join('')}</ul>` : '',
+    status: (isTreefort(event) ? scheduleLink : "") + (labels.length ? `<ul class="show-ticket-status">${labels.map(label => `<li>${label}</li>`).join('')}</ul>` : ''),
     actions: info || tickets ? `<div class="show-links">
       ${tickets ? `<a class="show-tickets" href="${escapeHtml(tickets)}" target="_blank" rel="noopener noreferrer">Get Tickets<span class="sr-only"> for ${escapeHtml(event.name)} (opens in a new tab)</span></a>` : ''}
       ${info ? `<a href="${escapeHtml(info)}">View Show<span class="sr-only">: ${escapeHtml(event.name)}</span></a>` : ''}</div>` : '',
@@ -65,6 +66,6 @@ export function showCard(event, options) {
   return `<li class="show"><time datetime="${escapeHtml(event.event_date)}">${showDate(event)}</time>
     <div><h3>${escapeHtml(event.name)}</h3>
     ${venue ? `<p>${escapeHtml(venue)}</p>` : ''}
-    ${times ? `<p>${times}${timezone}</p>` : ''}
+    ${times && !isTreefort(event) ? `<p>${times}${timezone}</p>` : ''}
     ${status}</div>${actions}</li>`;
 }

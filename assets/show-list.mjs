@@ -1,3 +1,4 @@
+import { isTreefort, scheduleText, localFestivalDetails } from './treefort.mjs';
 import { communityHref } from './community-links.mjs';
 import { escapeHtml } from './profile-template.mjs';
 import { showDate } from './presentation.mjs';
@@ -17,26 +18,27 @@ function formatShowDescription(copy) {
 }
 
 export function showMarkup(event, extras, localArtistIds) {
-  const { artists = [], artistIds, ticket = '', source = '', attachment = '' } = extras.get(event.publication_id) ?? {};
+  const festival = isTreefort(event);
+  const { artists = [], artistIds, ticket = '', source = '', attachment = '' } = localFestivalDetails(event, extras.get(event.publication_id), localArtistIds) ?? {};
   const date = new Date(event.event_date + 'T12:00:00Z');
   const { artwork = [], genres = [] } = extras.get(event.publication_id) ?? {};
-  const meta = [event.venue_name, artists.join(', '), genres.join(', ')].filter(Boolean).join(' · ');
+  const meta = [festival && scheduleText, event.venue_name, artists.join(', '), genres.join(', ')].filter(Boolean).join(' · ');
   const lineup = artists.map(name => {
     const label = escapeHtml(name);
     return localArtistIds.has(artistIds?.get(name)) ? `<strong>${label}</strong>` : label;
   }).join(', ');
-  const metaMarkup = [escapeHtml(event.venue_name || ''), lineup, escapeHtml(genres.join(', '))].filter(Boolean).join(' · ');
+  const metaMarkup = [escapeHtml(event.venue_name || ''), festival && lineup ? 'Local artists · ' + lineup : lineup, escapeHtml(genres.join(', '))].filter(Boolean).join(' · ');
   const location = [event.venue_city, event.venue_region].filter(Boolean).join(', ');
   const times = [event.doors_time && 'Doors ' + localTime(event.doors_time), event.show_time && 'Show ' + localTime(event.show_time)].filter(Boolean).join(' · ');
-  const copy = event.description || event.short_description;
+  const copy = festival ? null : event.description || event.short_description;
   const tickets = showTicketMarkup({ ...event, name: event.event_name, ticket_url: ticket, info_url: source || attachment });
   return `<li><details class="home-show" id="show-${event.event_id}">
     <summary aria-label="${escapeHtml([showDate(event), event.event_name, meta].filter(Boolean).join(' · '))}">
       <time datetime="${event.event_date}" aria-hidden="true"><span>${shortDay.format(date)}</span>${event.event_date.slice(-2)}<span>${shortMonth.format(date)}</span></time>
-      <span><strong>${escapeHtml(event.event_name)}</strong>${metaMarkup ? `<span class="home-show-meta">${metaMarkup}</span>` : ''}</span>
+      <span><strong>${escapeHtml(event.event_name)}</strong>${festival ? `<span class="home-show-meta">${scheduleText}</span>` : ""}${metaMarkup ? `<span class="home-show-meta">${metaMarkup}</span>` : ''}</span>
     </summary>
     <div class="home-show-copy">
-      ${times ? `<p>${escapeHtml(times)} MT</p>` : ''}
+      ${!festival && times ? `<p>${escapeHtml(times)} MT</p>` : ''}
       ${location ? `<p>${escapeHtml(location)}</p>` : ''}
       ${copy ? `<p>${formatShowDescription(copy)}</p>` : ''}
       ${event.age_restriction ? `<p>${escapeHtml(event.age_restriction.replaceAll('_', ' '))}</p>` : ''}
@@ -147,7 +149,7 @@ export function startWall(queue) {
       source.href = item.attachment || item.source;
       source.textContent = item.attachment ? 'View attachment' : art?.credit ? `Source: ${art.credit}` : 'Event website';
     }
-    caption.textContent = `${event.event_name} · ${showDate(event)}`;
+    caption.textContent = `${event.event_name} · ${showDate(event)}${isTreefort(event) ? " · " + scheduleText : ""}`;
     if (art?.credit?.trim()) {
       const credit = document.createElement('span');
       credit.className = 'image-credit';

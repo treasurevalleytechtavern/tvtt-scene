@@ -1,3 +1,5 @@
+import { isTreefort } from './treefort.mjs';
+
 export function searchKey(...fields) {
   return fields.flat().join(' ').normalize('NFD').replace(/\p{Diacritic}/gu, '')
     .toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -28,7 +30,8 @@ export function artistSearchKey(artist, activity) {
 
 export function showSearchKey(event, details, date) {
   return searchKey(event.event_name, event.event_type, event.venue_name, event.venue_city,
-    event.venue_region, event.event_date, date, event.short_description, event.description,
+    event.venue_region, event.event_date, date,
+    ...(isTreefort(event) ? [] : [event.short_description, event.description]),
     details?.artists, details?.genres);
 }
 
@@ -36,7 +39,7 @@ export function venueSearchKeys(venues, events, extras) {
   const showsByVenue = new Map();
   for (const event of events) {
     if (!showsByVenue.has(event.venue_id)) showsByVenue.set(event.venue_id, []);
-    showsByVenue.get(event.venue_id).push(showSearchKey(event, extras.get(event.publication_id)));
+    showsByVenue.get(event.venue_id).push(showSearchKey(event, isTreefort(event) ? null : extras.get(event.publication_id)));
   }
   return new Map(venues.map(venue => [venue.venue_id, searchKey(venue.name, venue.city, venue.region,
     venue.country, venue.address_line_1, venue.address_line_2, venue.postal_code, venue.short_description,

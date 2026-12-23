@@ -1,3 +1,4 @@
+import { isTreefort, treefortBadges } from './treefort.mjs';
 import { mountProfileCommunity } from './community-links.mjs';
 import { readDirectory } from './api.mjs';
 import { profileContent } from './profile-template.mjs';
@@ -55,7 +56,9 @@ try {
         profile.replaceChildren(template.content);
       }
     }
-    const listings = showListings(artist.upcoming, artist.past);
+    const visible = event => artist.classification === 'local' || !isTreefort(event);
+    profile.querySelector('.profile-heading h1')?.insertAdjacentHTML('afterend', treefortBadges(artist, artist.upcoming));
+    const listings = showListings(artist.upcoming.filter(visible), artist.past.filter(visible));
     if (listings) shows.innerHTML = listings;
     else shows.remove();
   } else {

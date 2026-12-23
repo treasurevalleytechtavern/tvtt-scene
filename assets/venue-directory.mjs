@@ -1,3 +1,4 @@
+import { isTreefort, scheduleLink } from './treefort.mjs';
 import { readLocalShows, readShowExtras } from './home-data.mjs';
 import { readVenueListings, venueDirections, venueHref } from './venue-data.mjs';
 import { escapeHtml, photo, publicUrl } from './profile-template.mjs';
@@ -30,7 +31,7 @@ function card(venue) {
       ${venue.source ? `<small>Photo via <a href="${venue.source.source}">${venue.source.credit}</a></small>` : ''}
       ${next ? `<div class="next-show"><strong>Next show</strong>
         <a href="/#show-${next.event_id}">${escapeHtml(next.event_name)}</a>
-        <time datetime="${next.event_date}">${showDate(next)}</time></div>` : ''}
+        <time datetime="${next.event_date}">${showDate(next)}</time>${isTreefort(next) ? scheduleLink : ""}</div>` : ''}
     </div></article>`;
 }
 
