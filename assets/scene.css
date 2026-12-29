@@ -283,6 +283,40 @@
 .scene :is(.photo-link[href$="/trippy-hearts/"], [data-artist-slug="trippy-hearts"]) { --artist-photo-y: 58%; }
 .scene :is(.photo-link[href$="/vexed-vixen/"], [data-artist-slug="vexed-vixen"]) { --artist-photo-y: 70%; }
 
+.scene :is(
+  :is(.photo-link, .home-polaroid)[href$="/alyssa-joy-claffey/"], [data-artist-slug="alyssa-joy-claffey"],
+  :is(.photo-link, .home-polaroid)[href$="/black-bolt/"], [data-artist-slug="black-bolt"],
+  :is(.photo-link, .home-polaroid)[href$="/coffeemilk/"], [data-artist-slug="coffeemilk"],
+  :is(.photo-link, .home-polaroid)[href$="/kai-paii/"], [data-artist-slug="kai-paii"],
+  :is(.photo-link, .home-polaroid)[href$="/the-jerkwadz/"], [data-artist-slug="the-jerkwadz"]
+) { --artist-photo-y: 0%; }
+
+.scene :is(
+  :is(.photo-link, .home-polaroid)[href$="/country-club/"], [data-artist-slug="country-club"],
+  :is(.photo-link, .home-polaroid)[href$="/devyn-rae/"], [data-artist-slug="devyn-rae"],
+  :is(.photo-link, .home-polaroid)[href$="/jesse-blake-rundle/"], [data-artist-slug="jesse-blake-rundle"],
+  :is(.photo-link, .home-polaroid)[href$="/tater-patch/"], [data-artist-slug="tater-patch"]
+) { --artist-photo-y: 43%; }
+
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/jilly-fm/"], [data-artist-slug="jilly-fm"]) { --artist-photo-y: 39%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/jun/"], [data-artist-slug="jun"]) { --artist-photo-y: 100%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/paxxwavez/"], [data-artist-slug="paxxwavez"]) { --artist-photo-y: 54%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/ryan-curtis/"], [data-artist-slug="ryan-curtis"]) { --artist-photo-y: 64%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/shepherd-bridge/"], [data-artist-slug="shepherd-bridge"]) { --artist-photo-y: 49%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/surf-green-machine/"], [data-artist-slug="surf-green-machine"]) { --artist-photo-y: 50%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/tennvnt/"], [data-artist-slug="tennvnt"]) { --artist-photo-y: 73%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/white-hot-velvet/"], [data-artist-slug="white-hot-velvet"]) { --artist-photo-y: 62%; }
+.scene :is(:is(.photo-link, .home-polaroid)[href$="/wins/"], [data-artist-slug="wins"]) { --artist-photo-y: 80%; }
+
+.scene :is(
+  :is(.photo-link, .home-polaroid)[href$="/barn/"], [data-artist-slug="barn"],
+  :is(.photo-link, .home-polaroid)[href$="/buzzbomb-7-eleven/"], [data-artist-slug="buzzbomb-7-eleven"],
+  :is(.photo-link, .home-polaroid)[href$="/hori-bai/"], [data-artist-slug="hori-bai"]
+) .artist-image {
+  object-fit: contain;
+  object-position: center;
+}
+
 /* Keep the faces in frame where these source photos need a different crop. */
 .scene .artist-image[src*="ab6761610000e5eb86ebb7a441140ab46feb0d15"] { object-position: 50% 8%; }
 .scene .artist-image[src*="/artists/subvert-band.png"] { object-position: 50% 14%; }
