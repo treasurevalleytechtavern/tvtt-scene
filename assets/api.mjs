@@ -9,7 +9,7 @@ export function publicMediaUrl(storagePath) {
 
 function resolveProfileImage(artist) {
   const url = publicMediaUrl(artist?.profile_image_path);
-  return url ? { ...artist, profile_image_url: url } : publishedArtistImage(artist);
+  return publishedArtistImage(url ? { ...artist, profile_image_url: url } : artist);
 }
 
 export async function readDirectory(targetArtist = null) {
